@@ -42,6 +42,7 @@ GH_REPO = "https://api.github.com/repos/{full_name}"
 GH_CONTENT = "https://api.github.com/repos/{full_name}/contents/{path}"
 
 TOPICS = [
+    "agent-skills",
     "claude-code-skill",
     "claude-skill",
     "claude-code-plugin",
@@ -172,20 +173,38 @@ def enrich_from_repo(full_name: str, name: str, desc: str, tags: list[str]) -> d
     }
 
 
+def _search_paginated(query_str: str, max_pages: int = 2) -> list[dict]:
+    q = urllib.parse.quote(query_str)
+    items: list[dict] = []
+    seen_ids: set[int] = set()
+    for sort_mode in ("stars", "updated"):
+        for page in range(1, max_pages + 1):
+            url = f"https://api.github.com/search/repositories?q={q}&sort={sort_mode}&per_page=100&page={page}"
+            data = http_get(url)
+            if not isinstance(data, dict):
+                break
+            batch = data.get("items") or []
+            if not batch:
+                break
+            for r in batch:
+                rid = r.get("id")
+                if rid and rid in seen_ids:
+                    continue
+                if rid:
+                    seen_ids.add(rid)
+                items.append(r)
+            if len(batch) < 100:
+                break
+            time.sleep(0.4)
+    return items
+
+
 def search_topic(topic: str) -> list[dict]:
-    q = urllib.parse.quote(f"topic:{topic}")
-    data = http_get(GH_SEARCH.format(q=q))
-    if not isinstance(data, dict):
-        return []
-    return data.get("items", []) or []
+    return _search_paginated(f"topic:{topic}", max_pages=2)
 
 
 def search_query(query: str) -> list[dict]:
-    q = urllib.parse.quote(query)
-    data = http_get(GH_SEARCH.format(q=q))
-    if not isinstance(data, dict):
-        return []
-    return data.get("items", []) or []
+    return _search_paginated(query, max_pages=2)
 
 
 def enumerate_monorepo(full_name: str) -> list[dict]:
