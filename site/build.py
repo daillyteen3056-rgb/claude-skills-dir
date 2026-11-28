@@ -152,9 +152,10 @@ def esc(s: str | None) -> str:
     return html.escape(s or "", quote=True)
 
 
-def layout(title: str, description: str, body: str, canonical: str, extra_head: str = "") -> str:
+def layout(title: str, description: str, body: str, canonical: str, extra_head: str = "", noindex: bool = False) -> str:
     desc = esc(description[:160])
     canon = f"{SITE_URL}{canonical}"
+    robots_val = "noindex,follow" if noindex else "index,follow,max-image-preview:large"
     year = datetime.now().year
     verify_tags = []
     if GOOGLE_VERIFY:
@@ -173,7 +174,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <title>{esc(title)}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="{robots_val}">
 {verify_html}
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{desc}">
@@ -669,7 +670,7 @@ def render_compare(a: dict, b: dict) -> str:
         + "<p>" + link(b) + ":</p><pre><code>" + esc(cb) + "</code></pre>"
         + guides_html
         + '<div class="section-h">FAQ</div>' + faq_html
-        + "</div>"
+        + "</div>",
     )
     return layout(
         title=na + " vs " + nb + ": Claude Code Skills Compared — " + SITE_NAME,
@@ -677,7 +678,8 @@ def render_compare(a: dict, b: dict) -> str:
                      "GitHub stars, last update and install commands for both."),
         body=body,
         canonical="/compare/" + a["slug"] + "-vs-" + b["slug"] + "/",
-        extra_head=extra_head,
+        
+                    noindex=True,
     )
 
 def render_submit() -> str:
@@ -1838,7 +1840,6 @@ def main() -> int:
             continue
         seen_pairs.add(key)
         write_file(f"compare/{a['slug']}-vs-{b['slug']}/index.html", render_compare(a, b))
-        urls.append(f"/compare/{a['slug']}-vs-{b['slug']}/")
         compare_count += 1
 
     # Tools
