@@ -28,7 +28,8 @@ ROOT = Path(__file__).parent
 PROJECT = ROOT.parent
 DATA = PROJECT / "data" / "skills.json"
 OUT = ROOT / "dist"
-MIN_TAG_INDEX = 8  # tags with fewer skills get noindex + stay out of sitemap (3 left ~280 thin tag pages)
+MIN_TAG_INDEX = 8
+_ORPHAN_NOINDEX_TAGS = {'trae-work-skill', 'hermes-skills', 'qoder-skills', 'qwen-skill', 'qwen-skills', 'trae-skill', 'doubao-skill', 'doubao-skills', 'qoder-skill'}  # tags with fewer skills get noindex + stay out of sitemap (3 left ~280 thin tag pages)
 
 SITE_NAME = os.environ.get("SITE_NAME", "SkillNest")
 SITE_URL = os.environ.get("SITE_URL", "https://skillnest.dev").rstrip("/")
@@ -1848,8 +1849,13 @@ def main() -> int:
         )
         if len(items) < MIN_TAG_INDEX:
             page = page.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')
+        if tag in _ORPHAN_NOINDEX_TAGS:
+            _tag_html = _tag_html.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"').replace('content="index,follow"', 'content="noindex,follow"') if '_tag_html' in locals() else None
+        _is_orphan_tag = tag in _ORPHAN_NOINDEX_TAGS
+        if _is_orphan_tag:
+            page = page.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"').replace('content="index,follow"', 'content="noindex,follow"')
         write_file(f"tag/{tag}/index.html", page)
-        if len(items) >= MIN_TAG_INDEX:
+        if len(items) >= MIN_TAG_INDEX and not _is_orphan_tag:
             urls.append(f"/tag/{tag}/")
 
     # Compare pages — top 12 featured × 12 other = ~50 cross pairs
@@ -1949,3 +1955,4 @@ def _is_safe_skill_item(item):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
