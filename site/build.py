@@ -300,8 +300,8 @@ def render_home(skills: list[dict]) -> str:
     )
     tags_html = " ".join(f'<a href="/tag/{esc(t)}/">{esc(t)}</a>' for t in [t for t, _n in Counter(t for s in skills for t in (s.get("tags") or [])).most_common(40)])
 
-    _repo = esc(s.get("repo_url") or s.get("repo") or "Listed repository")
-    _cmd_txt = (cmd or "").lower()
+    _repo = esc("Listed repositories")
+    _cmd_txt = ""
     _one_liner_risk = ("curl " in _cmd_txt or "wget " in _cmd_txt) and ("| sh" in _cmd_txt or "| bash" in _cmd_txt)
     _install_note = "Flags one-line remote shell pipe in install command — inspect before running." if _one_liner_risk else "Standard repository/folder install flow; inspect scripts before running."
     safety_html = (
@@ -359,7 +359,7 @@ def render_home(skills: list[dict]) -> str:
 </section>
 </div>"""
     return layout(
-        title=f"Claude Code Skills Directory: Search & Install {len(skills)} Skills | {SITE_NAME}",
+        title=_trim_title(f"Claude Code Skills ({len(skills)})", f" | {SITE_NAME}", 65),
         description=SITE_DESC,
         body=body,
         canonical="/",
@@ -412,6 +412,18 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
     )
     faq, faq_jsonld = faq_block(s, cmd)
 
+    _repo = esc(s.get("repo_url") or s.get("repo") or "Listed repository")
+    _cmd_txt = (cmd or "").lower()
+    _one_liner_risk = ("curl " in _cmd_txt or "wget " in _cmd_txt) and ("| sh" in _cmd_txt or "| bash" in _cmd_txt)
+    _install_note = "Flags one-line remote shell pipe in install command — inspect before running." if _one_liner_risk else "Standard repository/folder install flow; inspect scripts before running."
+    safety_html = (
+        '<div class="section-h">Safety &amp; trust check</div>'
+        '<ul>'
+        f'<li><strong>Source:</strong> {_repo}</li>'
+        '<li><strong>Automated guard:</strong> Passed blocklist check (no known cookie-stealer or blocked repo patterns).</li>'
+        f'<li><strong>Install flow:</strong> {esc(_install_note)}</li>'
+        '</ul>'
+    )
     jsonld = jsonld_software_app(s) + faq_jsonld + breadcrumb_jsonld(s)
     body = f"""<div class="wrap">
 <div class="detail">
@@ -1166,7 +1178,7 @@ def best_pages(skills: list[dict], min_items: int = 5, top: int = 20) -> list[tu
 
 def render_best(slug: str, label: str, items: list[dict]) -> str:
     year = datetime.now().year
-    title = f"{len(items)} Best Claude Code Skills for {label} ({year})"
+    title = f"Best {label} Skills ({year})"
     desc = (f"The top {len(items)} open-source Claude Code skills for {label}, ranked by relevance, then GitHub stars, "
             f"with what each one does and a one-line install command.")
     rows = []
@@ -1384,7 +1396,7 @@ def render_post(p: dict) -> str:
           "mainEntityOfPage": f"{SITE_URL}{url}", "image": f"{SITE_URL}/og.png",
           "author": {"@type": "Organization", "name": SITE_NAME, "url": f"{SITE_URL}/"},
           "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{SITE_URL}/"}}
-    return layout(title=f"{p['title']} — {SITE_NAME}", description=p["description"], body=body,
+    return layout(title=_trim_title(p["title"], f" — {SITE_NAME}", 65), description=p["description"], body=body,
                   canonical=url, extra_head=f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
 
 
@@ -1614,7 +1626,7 @@ def tag_label(tag: str) -> str:
 
 def tag_title(tag: str, n: int) -> str:
     if "claude" in tag or "skill" in tag or "agent" in tag:
-        return f'Claude Code Skills Tagged "{tag}" ({n})'
+        return f"{tag_label(tag)} Skills ({n})"
     return f"{tag_label(tag)} Claude Code Skills ({n})"
 
 
@@ -1645,13 +1657,23 @@ def tag_link(tag: str, all_skills: list[dict]) -> str:
     return f'<span style="opacity:.6">{esc(tag)}</span>'
 
 
+def _trim_title(base: str, suffix: str = "", limit: int = 65) -> str:
+    full = f"{base}{suffix}"
+    plain = html.unescape(full)
+    if len(plain) <= limit:
+        return full
+    max_len = max(20, limit - 1)
+    cut = plain[:max_len].rsplit(" ", 1)[0].strip() or plain[:max_len].strip()
+    return f"{cut}…"
+
+
 def skill_title(s: dict) -> str:
     """Name plus author, so searches like '<author> <skill>' or '<skill> github' match the title."""
     name = s.get("name") or s.get("slug") or ""
     author = s.get("author") or ""
     if author and author.lower() not in name.lower():
         name = f"{name} ({author})"
-    return f"{name} — Claude Code Skill: Install & Usage"
+    return _trim_title(name, " — Claude Code Skill", 65)
 
 
 _NAV_SENT_RX = _re.compile(r"^(follow me|follow @|check out|star |⭐|if you (like|find)|give (it|us) a star|join (our|the) discord|already installed)", _re.I)
@@ -1802,7 +1824,7 @@ def main() -> int:
         write_file(
             f"category/{cat}/index.html",
             render_listing(
-                title=f"{cat.replace('-', ' ').title()} Claude Code Skills: All {len(items)}, Ranked by Stars",
+                title=f"{cat.replace('-', ' ').title()} Skills ({len(items)})",
                 description=category_desc(cat, items),
                 skills=items,
                 canonical=f"/category/{cat}/",
@@ -1923,3 +1945,7 @@ def _is_safe_skill_item(item):
     if any(term in raw for term in _BLOCKED_TERMS):
         return False
     return True
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -13,7 +13,7 @@ def render_validator(layout) -> str:
             + '<script>' + VALIDATE_JS + UI_JS + '</script>')
     extra = "".join('<script type="application/ld+json">' + json.dumps(j, ensure_ascii=False).replace("</", "<\\/") + "</script>" for j in JSONLD)
     return layout(
-        title="SKILL.md Validator: Why Isn't My Claude Code Skill Loading? | SkillNest",
+        title="SKILL.md Validator: Fix Skill Loading | SkillNest",
         description="Free SKILL.md validator for Claude Code skills. Checks frontmatter, YAML, name and description against the Agent Skills spec in your browser. Nothing is uploaded.",
         body=body,
         canonical="/tools/skill-md-validator/",
