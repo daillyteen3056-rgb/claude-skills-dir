@@ -33224,6 +33224,7 @@
     "repo_url": "https://github.com/aiscientists-dev/academic-humanizer",
     "category": "content-creation",
     "tags": [
+      "claude-code-skill",
       "academic-writing",
       "grant-writing",
       "research",
@@ -33252,6 +33253,7 @@
     "repo_url": "https://github.com/EricJujianZou/rederive/tree/master/skills/rederive",
     "category": "development",
     "tags": [
+      "claude-code-skill",
       "code-comprehension",
       "interview-prep",
       "learning",
@@ -33280,6 +33282,7 @@
     "repo_url": "https://github.com/yuting0624/antigravity-for-claude-code/tree/master/skills/antigravity",
     "category": "automation",
     "tags": [
+      "claude-code-skill",
       "gemini",
       "antigravity",
       "subagent-delegation",
