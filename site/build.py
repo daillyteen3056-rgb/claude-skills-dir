@@ -1849,8 +1849,6 @@ def main() -> int:
         )
         if len(items) < MIN_TAG_INDEX:
             page = page.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')
-        if tag in _ORPHAN_NOINDEX_TAGS:
-            _tag_html = _tag_html.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"').replace('content="index,follow"', 'content="noindex,follow"') if '_tag_html' in locals() else None
         _is_orphan_tag = tag in _ORPHAN_NOINDEX_TAGS
         if _is_orphan_tag:
             page = page.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"').replace('content="index,follow"', 'content="noindex,follow"')
