@@ -214,7 +214,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 {body}
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/badge/">Badge for authors</a> · <a href="/api/v1/skills.json">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
+<div><a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/v1/skills.json">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
 </div></footer>
 {COPY_JS}
 </body>
@@ -1748,6 +1748,11 @@ except ImportError:  # page module missing: site still builds without the tool
     render_validator = None
 
 try:
+    from pagesnap_page import render_pagesnap
+except ImportError:  # page module missing: site still builds without it
+    render_pagesnap = None
+
+try:
     from best_guides import BEST_GUIDES
 except ImportError:  # guides file missing: pages still build without intros
     BEST_GUIDES = {}
@@ -1872,6 +1877,9 @@ def main() -> int:
     if render_validator:
         write_file("tools/skill-md-validator/index.html", render_validator(layout))
         urls.append("/tools/skill-md-validator/")
+    if render_pagesnap:
+        write_file("tools/pagesnap/index.html", render_pagesnap(layout))
+        urls.append("/tools/pagesnap/")
 
     # New this week
     fresh = new_skills(skills)
