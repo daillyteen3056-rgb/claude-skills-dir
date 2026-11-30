@@ -14831,5 +14831,39 @@
   },
   "skill_md_path": "skills/xlsx",
   "has_scripts": true
+ },
+ "opendesigner": {
+  "license": "MIT",
+  "pushed_at": "2026-11-30",
+  "archived": false,
+  "repo_stars": 225,
+  "has_marketplace": true,
+  "skill_path": "",
+  "skill_count": 10,
+  "skill_md": {
+   "name": "opendesigner",
+   "description": "Creates or sets up a design system (tokens, theme, colours, fonts, DESIGN.md). Use for \"make my app look good\", a look like a brand's, a landing page, an app or a redesign. One question at a time.",
+   "keys": [
+    "compatibility",
+    "description",
+    "license",
+    "metadata",
+    "name"
+   ],
+   "outline": [
+    "OpenDesigner",
+    "Binding rules",
+    "What it does",
+    "Guardrails",
+    "When to use which skill",
+    "Files in this skill",
+    "Start",
+    "The engine"
+   ],
+   "excerpt": "# OpenDesigner\n\nCreates or sets up a design system: tokens, theme, colours, fonts and a DESIGN.md that later sessions read. Every colour, size, space, radius, shadow and duration comes from the project's tokens, and each round ends with a review against them.",
+   "lines": 165
+  },
+  "skill_md_path": "skills/opendesigner",
+  "has_scripts": true
  }
 }

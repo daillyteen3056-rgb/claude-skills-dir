@@ -33302,5 +33302,36 @@
     "difficulty": "intermediate",
     "featured": false,
     "added_at": "2026-11-30"
+  },
+  {
+    "slug": "opendesigner",
+    "name": "OpenDesigner",
+    "author": "ckryptickunal",
+    "author_url": "https://github.com/ckryptickunal",
+    "repo_url": "https://github.com/ckryptickunal/OpenDesigner",
+    "category": "design",
+    "tags": [
+      "claude-code-skill",
+      "design-system",
+      "ui-design",
+      "design-tokens",
+      "tailwind",
+      "claude-code-plugin"
+    ],
+    "short_description": "Builds a design system for your project: writes design rules and tokens into the repo, exports CSS and Tailwind, and checks every screen against them.",
+    "long_description": "OpenDesigner turns a few plain answers into a design system for your product. It writes the rules and tokens (colours, type, spacing, radius, shadows) into your project as DESIGN.md and token files, exports them to CSS and Tailwind, and reviews your UI against them so new screens match. It ships as a Claude Code plugin with about ten skills (setup, export, extract, review, preflight and more) and a Python engine; auditing an existing UI needs an agent with browser access or Playwright. Free and MIT licensed. The bundle includes a lot of code, so read the scripts before installing.",
+    "triggers": [
+      "make my app look good",
+      "set up a design system",
+      "create design tokens",
+      "make this look like a brand",
+      "review my UI against the design system"
+    ],
+    "price": "free",
+    "stars": 225,
+    "updated_at": "2026-11-30",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-11-30"
   }
 ]
