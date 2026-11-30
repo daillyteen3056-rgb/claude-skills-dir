@@ -1179,7 +1179,7 @@ def best_pages(skills: list[dict], min_items: int = 5, top: int = 20) -> list[tu
 
 def render_best(slug: str, label: str, items: list[dict]) -> str:
     year = datetime.now().year
-    title = f"Best {label} Skills ({year})"
+    title = f"Best Claude Code Skills for {label} ({year})"
     desc = (f"The top {len(items)} open-source Claude Code skills for {label}, ranked by relevance, then GitHub stars, "
             f"with what each one does and a one-line install command.")
     rows = []

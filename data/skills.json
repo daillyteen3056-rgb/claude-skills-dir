@@ -33215,5 +33215,89 @@
     "difficulty": "intermediate",
     "featured": false,
     "added_at": "2026-11-28"
+  },
+  {
+    "slug": "academic-humanizer",
+    "name": "Academic Humanizer",
+    "author": "aiscientists-dev",
+    "author_url": "https://github.com/aiscientists-dev",
+    "repo_url": "https://github.com/aiscientists-dev/academic-humanizer",
+    "category": "content-creation",
+    "tags": [
+      "academic-writing",
+      "grant-writing",
+      "research",
+      "scientific-writing",
+      "humanizer"
+    ],
+    "short_description": "Removes AI-writing tells from research papers and NSF/NIH grant proposals while keeping a scholarly voice and tying claims to evidence.",
+    "long_description": "Academic Humanizer edits papers and grant proposals so they read like careful academic prose rather than AI output. It targets common AI-writing patterns, keeps the scholarly register and pushes each claim back to its evidence. Works with Claude Code and Codex. Install it as a personal skill to use it in every project.",
+    "triggers": [
+      "humanize this paper",
+      "make my grant proposal sound less AI-written",
+      "edit this abstract"
+    ],
+    "price": "free",
+    "stars": 6754,
+    "updated_at": "2026-07-03",
+    "difficulty": "beginner",
+    "featured": false,
+    "added_at": "2026-11-30"
+  },
+  {
+    "slug": "rederive",
+    "name": "Rederive",
+    "author": "EricJujianZou",
+    "author_url": "https://github.com/EricJujianZou",
+    "repo_url": "https://github.com/EricJujianZou/rederive/tree/master/skills/rederive",
+    "category": "development",
+    "tags": [
+      "code-comprehension",
+      "interview-prep",
+      "learning",
+      "onboarding",
+      "system-design"
+    ],
+    "short_description": "Helps you understand code an AI wrote for you: it asks how you would build each part of the repo so you re-derive the design decisions yourself.",
+    "long_description": "Rederive is a Socratic code-comprehension skill. Instead of summarizing a repository, it asks how you would have built each part, so you work out the design decisions yourself. Useful before a technical interview about a project you built with AI, when onboarding to a new codebase, or when studying an open-source repo. MIT licensed; also available as a Claude Code plugin.",
+    "triggers": [
+      "help me understand this repo",
+      "prepare me to explain this code in an interview",
+      "walk me through the design of this project"
+    ],
+    "price": "free",
+    "stars": 1889,
+    "updated_at": "2026-11-19",
+    "difficulty": "beginner",
+    "featured": false,
+    "added_at": "2026-11-30"
+  },
+  {
+    "slug": "antigravity",
+    "name": "Antigravity for Claude Code",
+    "author": "yuting0624",
+    "author_url": "https://github.com/yuting0624",
+    "repo_url": "https://github.com/yuting0624/antigravity-for-claude-code/tree/master/skills/antigravity",
+    "category": "automation",
+    "tags": [
+      "gemini",
+      "antigravity",
+      "subagent-delegation",
+      "orchestration",
+      "claude-code-plugin"
+    ],
+    "short_description": "Runs the Antigravity CLI (Gemini) as a collaborating sub-agent from Claude Code, routing tasks between models across the development cycle.",
+    "long_description": "Antigravity for Claude Code lets Claude delegate work to the Antigravity CLI (Gemini) as a sub-agent and route tasks between models. It is published as a Claude Code plugin with two skills (antigravity and migrate-to-antigravity); the Antigravity CLI must be installed separately. Community project, not affiliated with Google or Anthropic. MIT licensed.",
+    "triggers": [
+      "ask gemini to review this",
+      "delegate this task to antigravity",
+      "get a second opinion from gemini"
+    ],
+    "price": "free",
+    "stars": 544,
+    "updated_at": "2026-11-30",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-11-30"
   }
 ]
