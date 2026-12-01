@@ -105,8 +105,8 @@ def render_index(layout, skills: list[dict], site_name: str) -> str:
     scanned = counts["low"] + counts["review"] + counts["high"]
     rule_n: dict[str, int] = {}
     for s in skills:
-        for f in (s.get("safety") or {}).get("findings") or []:
-            rule_n[f["label"]] = rule_n.get(f["label"], 0) + 1
+        for label in {f["label"] for f in (s.get("safety") or {}).get("findings") or []}:
+            rule_n[label] = rule_n.get(label, 0) + 1
     top_rules = sorted(rule_n.items(), key=lambda x: -x[1])[:8]
     high = sorted((s for s in skills if (s.get("safety") or {}).get("verdict") == "high"), key=lambda s: -(s.get("stars") or 0))
     high_rows = "".join(
