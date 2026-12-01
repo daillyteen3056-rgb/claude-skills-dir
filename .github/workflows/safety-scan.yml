@@ -1,0 +1,45 @@
+name: Safety scan
+
+on:
+  schedule:
+    - cron: '0 4 * * 0'   # Sunday 04:00 UTC, after the weekly scrape
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Rescan every skill, not only changed ones'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: safety-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Scan skills
+        run: python scripts/scan_safety.py ${{ inputs.force && '--force' || '' }}
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/safety.json
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git commit -m "chore: weekly safety scan"
+          git pull --rebase --autostash
+          git push

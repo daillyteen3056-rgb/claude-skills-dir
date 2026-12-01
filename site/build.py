@@ -207,6 +207,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <a href="/best/">Best skills</a>
 <a href="/tools/skill-md-validator/">Validator</a>
 <a href="/tools/pagesnap/">PageSnap</a>
+<a href="/safety/">Safety</a>
 <a href="/blog/">Blog</a>
 <a href="/submit/">Submit a skill</a>
 <div class="spacer"></div>
@@ -215,7 +216,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 {body}
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/v1/skills.json">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
+<div><a href="/safety/">Safety scan</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/v1/skills.json">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
 </div></footer>
 {COPY_JS}
 </body>
@@ -238,6 +239,7 @@ def skill_card(s: dict) -> str:
   <span>by {esc(s['author'])}</span>
   {featured}
   {scripts_chip}
+  {SV.chip(s)}
 </div>
 <div style="margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px">
 <button type="button" data-cmd="{esc(install_cmd(s))}" style="font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer">Copy install command</button>
@@ -415,18 +417,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
     )
     faq, faq_jsonld = faq_block(s, cmd)
 
-    _repo = esc(s.get("repo_url") or s.get("repo") or "Listed repository")
-    _cmd_txt = (cmd or "").lower()
-    _one_liner_risk = ("curl " in _cmd_txt or "wget " in _cmd_txt) and ("| sh" in _cmd_txt or "| bash" in _cmd_txt)
-    _install_note = "Flags one-line remote shell pipe in install command — inspect before running." if _one_liner_risk else "Standard repository/folder install flow; inspect scripts before running."
-    safety_html = (
-        '<div class="section-h">Safety &amp; trust check</div>'
-        '<ul>'
-        f'<li><strong>Source:</strong> {_repo}</li>'
-        '<li><strong>Automated guard:</strong> Passed blocklist check (no known cookie-stealer or blocked repo patterns).</li>'
-        f'<li><strong>Install flow:</strong> {esc(_install_note)}</li>'
-        '</ul>'
-    )
+    safety_html = SV.section(s)
     jsonld = jsonld_software_app(s) + faq_jsonld + breadcrumb_jsonld(s)
     body = f"""<div class="wrap">
 <div class="detail">
@@ -847,6 +838,8 @@ NOT_FOUND = """<!doctype html>
 # --- Data cleanup at build time (scraper output stays untouched) ---------------
 import re as _re
 import extras as X
+import safety_page as SV
+CSS += SV.CSS.replace('<style>', '').replace('</style>', '')
 try:
     from troubleshoot_posts import TROUBLESHOOT_POSTS
 except ImportError:
@@ -1175,7 +1168,7 @@ def best_pages(skills: list[dict], min_items: int = 5, top: int = 20) -> list[tu
     out = []
     for slug, label, pattern in BEST_TOPICS:
         rx = _re.compile(pattern)
-        scored = [(_topic_tier(rx, s), s) for s in skills]
+        scored = [(_topic_tier(rx, s), s) for s in skills if (s.get("safety") or {}).get("verdict") != "high"]
         strong = [(tier, s) for tier, s in scored if tier >= 1]
         pool = strong if len(strong) >= min_items else [(tier, s) for tier, s in scored if tier >= 0]
         if len(pool) >= min_items:
@@ -1805,7 +1798,9 @@ def main() -> int:
     if len(skills) != len(raw_skills):
         print(f"[safety] filtered {len(raw_skills) - len(skills)} blocked skill(s)")
     _meta = X.load_meta(PROJECT / "data" / "skill_meta.json")
+    _safety = SV.load(PROJECT / "data" / "safety.json")
     for s in skills:
+        s["safety"] = _safety.get(s["slug"]) or {}
         s["meta"] = _meta.get(s["slug"]) or {}
         m = s["meta"]
         if not s.get("stars") and m.get("repo_stars"):
@@ -1892,6 +1887,8 @@ def main() -> int:
     if render_pagesnap:
         write_file("tools/pagesnap/index.html", render_pagesnap(layout))
         urls.append("/tools/pagesnap/")
+    write_file("safety/index.html", SV.render_index(layout, skills, SITE_NAME))
+    urls.append("/safety/")
 
     # New this week
     fresh = new_skills(skills)
@@ -1929,6 +1926,7 @@ def main() -> int:
     write_file("api/v1/skills.json", X.api_json(skills, SITE_URL, install_cmd))
     for s in skills:
         s.pop("meta", None)
+        s.pop("safety", None)
     write_file("data/skills.json", json.dumps(skills, ensure_ascii=False, indent=2))
 
     # Sitemap, robots, RSS
