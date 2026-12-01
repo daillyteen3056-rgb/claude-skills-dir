@@ -14887,5 +14887,16 @@
   "skill_count": 1,
   "skill_md_path": "skills/humblebrag",
   "has_scripts": true
+ },
+ "akii-seo-ai-search-optimizer": {
+  "license": "MIT",
+  "pushed_at": "2026-11-13",
+  "archived": false,
+  "repo_stars": 80,
+  "has_marketplace": true,
+  "skill_path": "",
+  "skill_count": 12,
+  "skill_md_path": "skills/seo-audit",
+  "has_scripts": false
  }
 }

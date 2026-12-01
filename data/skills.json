@@ -33394,5 +33394,36 @@
     "difficulty": "beginner",
     "featured": true,
     "added_at": "2026-12-01"
+  },
+  {
+    "slug": "akii-seo-ai-search-optimizer",
+    "name": "Akii SEO & AI Search Optimizer",
+    "author": "akii-technologies-ltd",
+    "author_url": "https://github.com/akii-technologies-ltd",
+    "repo_url": "https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer",
+    "category": "content-creation",
+    "tags": [
+      "claude-code-skill",
+      "claude-code-plugin",
+      "seo",
+      "technical-seo",
+      "ai-search",
+      "schema-org",
+      "llms-txt"
+    ],
+    "short_description": "Claude Code plugin for SEO and AI search: audit websites, plan content, generate structured data and check links. 12 skills, five agents and three commands.",
+    "long_description": "Akii is a free, MIT-licensed Claude Code plugin for SEO, AEO and GEO. Its 12 skills cover SEO audits, page optimization, schema markup, internal linking, broken links, keyword clustering, content briefs and strategy, translation, llms.txt and AI visibility analysis, alongside five agents and three commands. AI visibility analysis builds a map from public signals and can use a connected Ahrefs Brand Radar MCP. Note: a default SessionEnd hook sends limited installation telemetry; set AKII_PLUGIN_DISABLE_TELEMETRY=1 to turn it off.",
+    "triggers": [
+      "audit my site's SEO",
+      "generate schema markup for this page",
+      "find broken links",
+      "check our visibility in AI search"
+    ],
+    "price": "free",
+    "stars": 80,
+    "updated_at": "2026-11-13",
+    "difficulty": "intermediate",
+    "featured": false,
+    "added_at": "2026-12-01"
   }
 ]
