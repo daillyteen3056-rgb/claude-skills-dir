@@ -703,6 +703,11 @@ def render_submit() -> str:
 <h1>Submit a skill</h1>
 <p>Built a Claude Code skill? Open a PR on our GitHub repo or email <code>hi@skillnest.dev</code>. Include: name, GitHub URL, short description, category, tags.</p>
 </section>
+<section class="detail" style="display:block;padding-top:0">
+<h2>Before and after you submit</h2>
+<p><strong>Check it first.</strong> <a href="/skills/skill-doctor/">skill-doctor</a> finds the silent problems that stop a skill from loading or triggering (file name, YAML, description), or paste your SKILL.md into the <a href="/tools/skill-md-validator/">SKILL.md Validator</a>.</p>
+<p><strong>Then tell people.</strong> <a href="/skills/humblebrag/">humblebrag</a> turns your skill into launch posts for Reddit, Show HN, Product Hunt and X that follow each community's rules, plus a posting schedule and replies to comments.</p>
+</section>
 </div>"""
     return layout(
         title=f"Submit a skill — {SITE_NAME}",

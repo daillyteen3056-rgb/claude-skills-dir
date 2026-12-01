@@ -33363,5 +33363,36 @@
     "difficulty": "beginner",
     "featured": true,
     "added_at": "2026-12-01"
+  },
+  {
+    "slug": "humblebrag",
+    "name": "humblebrag",
+    "author": "skillnest-dev",
+    "author_url": "https://github.com/skillnest-dev",
+    "repo_url": "https://github.com/skillnest-dev/humblebrag/tree/main/skills/humblebrag",
+    "category": "content-creation",
+    "tags": [
+      "claude-code-skill",
+      "marketing",
+      "product-launch",
+      "reddit",
+      "hacker-news",
+      "indie-hackers",
+      "agent-skills"
+    ],
+    "short_description": "Turns the project you just built into launch posts for Reddit, Show HN, Product Hunt and X that follow each community's rules and don't read like ads.",
+    "long_description": "humblebrag reads your repo, fetches each subreddit's rules, and writes a different launch post for every channel: Reddit, Show HN, Product Hunt and X. A bundled linter catches what gets posts removed or ignored: banned strings like \"/day\", requests for upvotes, revenue claims, hype words, AI-sounding phrases, Show HN rule breaks and X posts over 280 characters. It plans a staggered posting schedule and drafts honest replies to the comments launches get, like \"why is this paid?\". Works with Claude Code, Codex, Cursor and Gemini CLI. Made by the SkillNest team; MIT licensed.",
+    "triggers": [
+      "help me launch this project",
+      "write a Reddit post about my app",
+      "where should I post this",
+      "reply to this comment on my launch post"
+    ],
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-01",
+    "difficulty": "beginner",
+    "featured": true,
+    "added_at": "2026-12-01"
   }
 ]
