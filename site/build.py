@@ -206,6 +206,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <a href="/new/">New</a>
 <a href="/best/">Best skills</a>
 <a href="/tools/skill-md-validator/">Validator</a>
+<a href="/tools/pagesnap/">PageSnap</a>
 <a href="/blog/">Blog</a>
 <a href="/submit/">Submit a skill</a>
 <div class="spacer"></div>
@@ -323,6 +324,7 @@ def render_home(skills: list[dict]) -> str:
 <div><b>{len(categories)}</b>categories</div>
 <div><b>{len(tags)}</b>tags</div>
 </div>
+<p style="margin-top:18px;font-size:15px"><a href="/tools/pagesnap/">New: PageSnap</a>, a Chrome extension for full-page screenshots you can annotate and paste into Claude Code.</p>
 </section>
 
 <section>

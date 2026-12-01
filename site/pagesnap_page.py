@@ -7,7 +7,7 @@ BODY = f"""<section class="hero" style="padding:44px 0 20px">
 <h1>PageSnap: full-page screenshots for Claude Code</h1>
 <p>A Chrome extension that captures an entire web page in one click, lets you mark it up with arrows, boxes, text and blur, then saves it as PNG or PDF. Handy when you want Claude to see the whole page, not just the part that fits on your screen.</p>
 <p style="margin-top:20px"><a class="btn" href="{STORE_URL}" rel="noopener">Add PageSnap to Chrome &rarr;</a></p>
-<p style="opacity:.7;font-size:14px;margin-top:10px">Free to use. Made by the SkillNest team.</p>
+<p style="opacity:.7;font-size:14px;margin-top:10px">Free: 5 full-page captures per day. Pro: one-time $7 for unlimited captures and PDF. No subscription. Made by the SkillNest team.</p>
 </section>
 <section class="detail" style="display:block;padding-top:10px">
 <h2>Why a full-page screenshot helps with Claude Code</h2>
@@ -76,7 +76,7 @@ def render_pagesnap(layout) -> str:
     extra = "".join('<script type="application/ld+json">' + json.dumps(j, ensure_ascii=False).replace("</", "<\\/") + "</script>" for j in JSONLD)
     return layout(
         title="PageSnap: Full-Page Screenshots for Claude Code | SkillNest",
-        description="Free Chrome extension to capture a full web page, annotate it with arrows, boxes and blur, and paste it into Claude Code. PNG or PDF, nothing uploaded.",
+        description="Chrome extension to capture a full web page, annotate it with arrows, boxes and blur, and paste it into Claude Code. Free daily captures, one-time $7 Pro. Nothing uploaded.",
         body='<div class="wrap">' + BODY + '</div>',
         canonical="/tools/pagesnap/",
         extra_head=extra,
