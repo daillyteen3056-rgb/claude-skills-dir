@@ -128,8 +128,8 @@ def render_index(layout, skills: list[dict], site_name: str) -> str:
 </div>
 <h2>What the scan looks for</h2>
 <div class="detail" style="display:block;padding:0">
-<p><span class="sv" style="background:#3d1515;color:#fca5a5"><i></i>High-risk patterns</span> code that decodes and runs hidden payloads, opens a reverse shell, reads SSH keys, cloud credentials, browser passwords or cookies or crypto wallets, posts data to Discord/Telegram webhooks or request-capture sites, wipes the home folder, or instructions hidden with invisible Unicode tag characters.</p>
-<p style="margin-top:12px"><span class="sv" style="background:#3a2e10;color:#fcd34d"><i></i>Review first</span> a remote script piped straight into a shell (<code>curl … | bash</code>), hooks that run commands automatically, a bundled MCP server, telemetry or analytics calls, <code>sudo</code>, or instruction text that tells the agent to hide actions from you or ignore its rules.</p>
+<p><span class="sv" style="background:#3d1515;color:#fca5a5"><i></i>High-risk patterns</span> code that decodes and runs hidden payloads, opens a reverse shell, reads SSH keys, cloud credentials, browser passwords or cookies or crypto wallets, sends data to request-capture sites, wipes the home folder, or instructions hidden with invisible Unicode tag characters.</p>
+<p style="margin-top:12px"><span class="sv" style="background:#3a2e10;color:#fcd34d"><i></i>Review first</span> a remote script piped straight into a shell (<code>curl … | bash</code>), hooks that run commands automatically, a bundled MCP server, telemetry or analytics calls, reading the macOS Keychain or SSH <code>authorized_keys</code>, posting to Discord/Telegram/Slack webhooks, or documentation with attack examples.</p>
 <p style="margin-top:12px"><span class="sv" style="background:#16351f;color:#86efac"><i></i>Low risk</span> none of the above. The page still notes if the skill ships scripts, which hosts its code contacts, and whether it runs shell commands or reads environment variables.</p>
 <h2 style="margin-top:36px">Most common findings</h2>
 <ul style="margin-left:20px">{rules_rows or "<li>No findings yet.</li>"}</ul>
@@ -139,7 +139,7 @@ def render_index(layout, skills: list[dict], site_name: str) -> str:
 <h2 style="margin-top:36px">How it works</h2>
 <ul style="margin-left:20px">
 <li>Every week the scanner downloads each skill's repository and reads only the files that belong to the skill: <code>SKILL.md</code>, its scripts, hooks, MCP and plugin config.</li>
-<li>Each file is checked against the rules above. Every finding links to the exact line at the commit that was scanned.</li>
+<li>Each file is checked against the rules above. Test files, comments and detection rules (code that looks for these patterns rather than using them) are skipped for high-risk checks. Every finding links to the exact line at the commit that was scanned.</li>
 <li>Skills are rescanned when their repository changes. The scanner is open source: <a href="https://github.com/skillnest-dev/claude-skills-dir/blob/main/scripts/scan_safety.py" rel="noopener">scan_safety.py</a>.</li>
 <li>It is a pattern scan, not an audit. It can miss malicious code that is well disguised, and it can flag legitimate code. If a result looks wrong, <a href="{ISSUES}?labels=safety" rel="nofollow noopener">open an issue</a> and it will be reviewed.</li>
 </ul>

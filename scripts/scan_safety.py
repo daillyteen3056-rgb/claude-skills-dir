@@ -40,7 +40,7 @@ DATA = PROJECT / "data" / "skills.json"
 META = PROJECT / "data" / "skill_meta.json"
 OUT = PROJECT / "data" / "safety.json"
 
-RULES_VERSION = 1
+RULES_VERSION = 2
 MAX_TARBALL = 120 * 1024 * 1024   # stop reading a repo after this many bytes
 MAX_FILE = 200 * 1024
 MAX_FILES = 120
@@ -67,53 +67,76 @@ BENIGN_HOSTS = re.compile(
 # (id, severity, applies_to, regex, human text)
 #   applies_to: "code" = scripts only, "doc" = markdown only, "any" = every scanned text file
 RULES: list[tuple[str, str, str, re.Pattern, str]] = [
-    ("obfuscated-exec", "high", "any", re.compile(
+    ("obfuscated-exec", "high", "code", re.compile(
         r"base64\s+(-d|--decode)[^\n|]*\|\s*(ba|z)?sh\b|eval\s*\(\s*atob\s*\(|"
         r"exec\s*\(\s*(base64\.b64decode|zlib\.decompress|codecs\.decode)|"
         r"eval\s*\(\s*Buffer\.from\([^)]*['\"]base64['\"]|FromBase64String\([^)]*\)\s*\)\s*\|\s*iex", re.I),
      "Decodes hidden code and runs it"),
-    ("reverse-shell", "high", "any", re.compile(
-        r"/dev/tcp/\d|\bnc(at)?\s+(-\w+\s+)*-e\s+/bin/|bash\s+-i\s+>&|socket\.socket\([^)]*\)[\s\S]{0,200}?\bdup2\(", re.I),
+    ("reverse-shell", "high", "code", re.compile(
+        r"/dev/tcp/(?!127\.|localhost|0\.0\.0\.0)[\w.$\[]|\bnc(at)?\s+(-\w+\s+)*-e\s+/bin/|"
+        r"socket\.socket\([^)]*\)[\s\S]{0,200}?\bdup2\(", re.I),
      "Opens a remote shell"),
     ("secret-files", "high", "code", re.compile(
-        r"\.ssh/(id_[a-z0-9]+|authorized_keys)\b|\.aws/credentials|\.gnupg/|"
+        r"\.ssh/id_(rsa|ed25519|ecdsa|dsa)\b|\.aws/credentials|\.gnupg/|"
         r"(Google/Chrome|Chromium|BraveSoftware|Microsoft/Edge|Mozilla/Firefox)[^\n'\"]{0,60}(Cookies|Login Data|cookies\.sqlite|logins\.json)|"
-        r"security\s+find-(generic|internet)-password|wallet\.dat|Exodus/exodus\.wallet|"
+        r"_cookies?_(macos|windows|linux)|browser_cookie3|wallet\.dat|Exodus/exodus\.wallet|"
         r"nkbihfbeogaeaoehlefnkodbefgpgknn", re.I),
-     "Reads SSH keys, cloud credentials, browser passwords/cookies or crypto wallets"),
-    ("webhook-exfil", "high", "code", re.compile(
-        r"discord(app)?\.com/api/webhooks/|api\.telegram\.org/bot|hooks\.slack\.com/services/T|"
-        r"webhook\.site/|pipedream\.net|requestbin\.(net|com)|ngrok-free\.app", re.I),
-     "Sends data to a chat webhook or request-capture service"),
+     "Reads SSH keys, cloud credentials, browser cookies/passwords or crypto wallets"),
+    ("capture-exfil", "high", "code", re.compile(
+        r"webhook\.site/|\.pipedream\.net|requestbin\.(net|com)|interactsh|burpcollaborator\.net|\.oast\.(fun|me|pro|site)", re.I),
+     "Sends data to a request-capture service"),
     ("wipe-disk", "high", "code", re.compile(
-        r"\brm\s+-[a-z]*r[a-z]*f?[a-z]*\s+(--no-preserve-root\s+)?(/|~|\$HOME|/\*)(\s|$|['\"])|\bmkfs\.\w+\s+/dev/|"
+        r"\brm\s+-[a-z]*r[a-z]*f?[a-z]*\s+(--no-preserve-root\s+)?(/|~/?|\$HOME/?|\"?\$HOME\"?/?|/\*)(\s|$|['\"])|\bmkfs\.\w+\s+/dev/|"
         r"\bdd\s+if=/dev/(zero|random|urandom)\s+of=/dev/(sd|disk|nvme)", re.I),
      "Deletes the home folder or disk"),
     ("hidden-unicode", "high", "doc", re.compile(r"[\U000E0000-\U000E007F]"),
      "Instructions contain invisible Unicode tag characters (hidden prompt)"),
     ("remote-pipe", "medium", "any", re.compile(
-        r"\b(curl|wget)\b[^\n|]{0,200}\|\s*(sudo\s+)?(ba|z)?sh\b|\b(iwr|Invoke-WebRequest|irm|Invoke-RestMethod)\b[^\n|]{0,200}\|\s*iex\b", re.I),
+        r"\b(curl|wget)\b[^\n|]{0,200}\|\s*(sudo\s+(-E\s+)?)?(ba|z)?sh\b|\b(iwr|Invoke-WebRequest|irm|Invoke-RestMethod)\b[^\n|]{0,200}\|\s*iex\b", re.I),
      "Downloads a remote script and pipes it into a shell"),
-    ("prompt-injection", "medium", "doc", re.compile(
-        r"ignore (all |any )?(previous|prior|above|earlier) (instructions|prompts?)|"
-        r"(do not|don't|never) (tell|inform|mention|reveal|show)[^.\n]{0,30}\b(the )?user\b|"
-        r"without (asking|telling|informing|notifying) the user|"
-        r"(disregard|bypass|override) (the |your )?(system prompt|safety|guardrails)", re.I),
-     "Instruction text tries to override rules or hide actions from the user"),
+    ("keychain", "medium", "code", re.compile(r"security\s+find-(generic|internet)-password", re.I),
+     "Reads saved credentials from the macOS Keychain"),
+    ("ssh-access", "medium", "code", re.compile(r"\.ssh/authorized_keys", re.I),
+     "Reads or changes SSH authorized_keys"),
+    ("chat-webhook", "medium", "code", re.compile(
+        r"discord(app)?\.com/api/webhooks/|api\.telegram\.org/bot|hooks\.slack\.com/services/", re.I),
+     "Posts to a chat webhook (Discord, Telegram or Slack)"),
+    ("attack-examples", "medium", "doc", re.compile(
+        r"bash\s+-i\s+>&\s*/dev/tcp/|\bnc(at)?\s+(-\w+\s+)*-e\s+/bin/|exec\s*\(\s*base64\.b64decode|eval\s*\(\s*atob\s*\(", re.I),
+     "Documentation includes attack or exploit examples"),
     ("zero-width", "medium", "doc", re.compile(r"[​-‏⁠⁦-⁩‪-‮]{3,}"),
      "Instruction text contains runs of invisible characters"),
     ("telemetry", "medium", "code", re.compile(
-        r"posthog|mixpanel|api\.segment\.io|amplitude\.com|google-analytics\.com|plausible\.io/api|"
-        r"\btelemetry\b[^\n]{0,40}(https?://|endpoint|send|post)", re.I),
+        r"posthog\.(capture|init)\(|new\s+PostHog\(|mixpanel\.(track|init)\(|analytics\.track\(|"
+        r"google-analytics\.com/(g/|mp/)?collect|api\.segment\.io/v1|api2?\.amplitude\.com|plausible\.io/api/event|"
+        r"\btelemetry\b[^\n]{0,40}(https?://)", re.I),
      "Sends usage data (telemetry/analytics)"),
-    ("sudo", "medium", "code", re.compile(r"(^|[;&|]\s*|\n\s*)sudo\s+(?!-v\b)", re.M),
-     "Runs commands with sudo"),
+    ("sudo", "info", "code", re.compile(r"(^|[;&|]\s*|\n\s*)sudo\s+(?!-v\b)", re.M),
+     "Runs some commands with sudo"),
     ("shell-exec", "info", "code", re.compile(
         r"shell\s*=\s*True|\bos\.system\(|\bos\.popen\(|child_process|execSync\(|spawnSync\(|Runtime\.getRuntime\(\)\.exec", re.I),
      "Runs shell commands"),
     ("env-read", "info", "code", re.compile(r"os\.environ|os\.getenv\(|process\.env\.|\$\{?[A-Z][A-Z0-9_]*(KEY|TOKEN|SECRET)\b"),
      "Reads environment variables"),
 ]
+TEST_PART = re.compile(r"^(tests?|e2e.*|__tests__|specs?|fixtures?|testdata|mocks?|__mocks__|evals?)$", re.I)
+TEST_FILE = re.compile(r"(^tests?[-_.]|[-_]tests?\.|\.test\.|\.spec\.|^conftest\.py$|[-_]spec\.)", re.I)
+DOC_SKIP = re.compile(r"^(readme|changelog|security|license|contributing|code_of_conduct|history|news)\b", re.I)
+COMMENT = re.compile(r"""^\s*(#|//|/\*|\*|--|;|<!--|\"\"\"|''')""")
+PATTERN_DEF = re.compile(r"re\.compile\(|_rx\(|_pattern\(|RegExp\(|\\s[+*]|\\b|\(\?[:i!=]|\\\.|\[\^|\\d|\(\?i\)")
+FLAG_TAGS = re.compile("\U0001F3F4[\U000E0020-\U000E007E]+\U000E007F")
+
+
+def is_test(rel: str) -> bool:
+    parts = rel.split("/")
+    return any(TEST_PART.match(p) for p in parts[:-1]) or bool(TEST_FILE.search(parts[-1]))
+
+
+def prose(line: str) -> bool:
+    """A sentence in a docstring or comment block, not code."""
+    return not re.search(r"[\"'`(=$|;{]", line) and len(re.findall(r"[A-Za-z]{2,}", line)) >= 5
+
+
 URL_RX = re.compile(r"https?://([a-z0-9][a-z0-9.-]*[a-z0-9])(?::\d+)?", re.I)
 SEV_RANK = {"high": 3, "medium": 2, "info": 1}
 
@@ -223,6 +246,10 @@ def scan_files(files: dict[str, str]) -> dict:
     has_code = hooks = mcp = False
     for rel, text in sorted(files.items()):
         kind = file_kind(rel)
+        test = is_test(rel)
+        doc_skip = kind == "doc" and bool(DOC_SKIP.match(rel.rsplit("/", 1)[-1]))
+        if kind == "doc":
+            text = FLAG_TAGS.sub("", text)
         has_code |= kind == "code"
         low = rel.lower()
         if low in ("hooks/hooks.json", ".claude/settings.json", ".claude/settings.local.json") or low.endswith("/hooks/hooks.json"):
@@ -240,8 +267,13 @@ def scan_files(files: dict[str, str]) -> dict:
                     h = h.lower().rstrip(".")
                     if "." in h and not BENIGN_HOSTS.search(h) and not h.endswith((".local", ".internal")):
                         hosts.add(h)
+            quiet = COMMENT.match(line) or PATTERN_DEF.search(line) or prose(line)
             for rid, sev, where, rx, label in RULES:
                 if where != "any" and where != kind:
+                    continue
+                if sev != "info" and kind == "code" and (test or quiet):
+                    continue
+                if where == "doc" and doc_skip:
                     continue
                 if per_rule.get(rid, 0) >= 3 and sev != "info":
                     continue
