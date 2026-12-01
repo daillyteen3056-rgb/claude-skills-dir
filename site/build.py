@@ -41,7 +41,7 @@ BING_VERIFY = os.environ.get("BING_VERIFY", "")
 YANDEX_VERIFY = os.environ.get("YANDEX_VERIFY", "")
 
 # Monetization — Gumroad pack (sponsored CTA across the site)
-GUMROAD_URL = os.environ.get("GUMROAD_URL", "https://daillyteen.gumroad.com/l/wapct")
+GUMROAD_URL = os.environ.get("GUMROAD_URL", "https://skillnestdev.gumroad.com/l/wapct")
 GUMROAD_TITLE = "Claude Code Skills Pack"
 GUMROAD_PRICE = "$19"
 GUMROAD_PITCH = "6 ready-to-use Claude Code skills for tests, commits, PR write-ups, docstrings, .env files and Dockerfiles. One-time buy, free updates through Nov 2027."
@@ -1281,7 +1281,7 @@ best_pages_cache: list[tuple[str, str, list[dict]]] = []
 
 
 # --- SEO pack promo ---------------------------------------------------------------
-SEO_PACK_URL = "https://daillyteen.gumroad.com/l/rxwob"
+SEO_PACK_URL = "https://skillnestdev.gumroad.com/l/rxwob"
 SEO_PROMO_TOPICS = {"seo", "marketing", "writing"}
 SEO_SKILL_RX = _re.compile(r"\bseo\b|marketing|backlink|\bserp\b|ai-visibility|\bgeo\b|\baeo\b")
 
@@ -1360,7 +1360,7 @@ BLOG_POSTS = [
 
 <h2>The takeaway</h2>
 <p>Point the audit at the <strong>generator</strong>, not the generated HTML. Fix the HTML by hand and the next build quietly undoes your work.</p>
-<p>The checks above are packaged as Claude Code skills in the <a href="https://daillyteen.gumroad.com/l/rxwob?utm_source=skillnest&amp;utm_medium=blog&amp;utm_campaign=8-seo-bugs" rel="noopener sponsored">SEO &amp; Programmatic-SEO Skills Pack</a> ($9) &mdash; but everything in this post works without it. If you are building something similar, the <a href="/best/seo/">best SEO skills</a> guide is a good place to start.</p>
+<p>The checks above are packaged as Claude Code skills in the <a href="https://skillnestdev.gumroad.com/l/rxwob?utm_source=skillnest&amp;utm_medium=blog&amp;utm_campaign=8-seo-bugs" rel="noopener sponsored">SEO &amp; Programmatic-SEO Skills Pack</a> ($9) &mdash; but everything in this post works without it. If you are building something similar, the <a href="/best/seo/">best SEO skills</a> guide is a good place to start.</p>
 """,
     },
 ]
@@ -1569,7 +1569,7 @@ def blog_cloud() -> str:
 
 # --- Retention: /new/ page + subscribe box ----------------------------------
 ADDED_BASELINE = "2026-11-22"  # everything indexed before this date counts as "launch" stock
-SUBSCRIBE_URL = "https://daillyteen.gumroad.com/"
+SUBSCRIBE_URL = "https://skillnestdev.gumroad.com/"
 
 
 def new_skills(skills: list[dict], limit: int = 60) -> list[dict]:
