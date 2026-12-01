@@ -33333,5 +33333,35 @@
     "difficulty": "intermediate",
     "featured": false,
     "added_at": "2026-11-30"
+  },
+  {
+    "slug": "skill-doctor",
+    "name": "Skill Doctor",
+    "author": "skillnest-dev",
+    "author_url": "https://github.com/skillnest-dev",
+    "repo_url": "https://github.com/skillnest-dev/skill-doctor/tree/main/skills/skill-doctor",
+    "category": "meta",
+    "tags": [
+      "claude-code-skill",
+      "skill-md",
+      "linter",
+      "debugging",
+      "developer-tools",
+      "agent-skills"
+    ],
+    "short_description": "Finds out why your Claude Code skills don't load or don't trigger, explains each problem and fixes it, including rewriting weak descriptions.",
+    "long_description": "Skill Doctor scans every installed skill (personal, project and plugin) for silent failures: a misnamed SKILL.md, broken YAML frontmatter, typo'd keys like allowed_tools, descriptions that never say when to use the skill, duplicate names and skills whose descriptions overlap so Claude may load the wrong one. It reports by skill, asks before changing anything, applies mechanical fixes and rewrites descriptions so they trigger. The bundled Python checker also runs on its own or in CI. Made by the SkillNest team; MIT licensed.",
+    "triggers": [
+      "why isn't my skill triggering",
+      "check my skills",
+      "is my SKILL.md ok",
+      "audit the skills in this project"
+    ],
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-01",
+    "difficulty": "beginner",
+    "featured": true,
+    "added_at": "2026-12-01"
   }
 ]
