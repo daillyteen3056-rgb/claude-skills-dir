@@ -210,7 +210,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <a href="/blog/">Blog</a>
 <a href="/submit/">Submit a skill</a>
 <div class="spacer"></div>
-<a href="https://github.com/daillyteen3056-rgb/claude-skills-dir" rel="noopener">GitHub</a>
+<a href="https://github.com/skillnest-dev/claude-skills-dir" rel="noopener">GitHub</a>
 </div></nav>
 {body}
 <footer><div class="wrap">
@@ -857,7 +857,7 @@ NON_SKILL_RX = _re.compile(
     r"|github\.com/[^/]+/https?-github|github\.com/[^/]+/gh-repo-clone-",  # copies named after another repo URL
     _re.I,
 )
-SEED_URLS = {s: f"https://github.com/daillyteen3056-rgb/claude-skills-dir/tree/main/skills/{s}"
+SEED_URLS = {s: f"https://github.com/skillnest-dev/claude-skills-dir/tree/main/skills/{s}"
              for s in ("docx", "pdf", "pptx", "xlsx", "skill-creator")}
 SEED_URLS["security-review"] = "https://github.com/anthropics/claude-code-security-review"
 SKILL_RX = _re.compile(r"claude|skill|\bmcp\b|anthropic|codex|agent", _re.I)
@@ -1443,7 +1443,7 @@ git clone --depth 1 https://github.com/OWNER/REPO.git "$HOME\\.claude\\skills\\m
 
 <h3>When the skill is inside a bigger repository</h3>
 <p>Many repositories hold several skills in sub-folders. Clone the repository somewhere temporary and copy only the folder you need:</p>
-<pre><code>git clone --depth 1 https://github.com/daillyteen3056-rgb/claude-skills-dir.git "$env:TEMP\\anthropic-skills"
+<pre><code>git clone --depth 1 https://github.com/skillnest-dev/claude-skills-dir.git "$env:TEMP\\anthropic-skills"
 Copy-Item -Recurse "$env:TEMP\\anthropic-skills\\skills\\pdf" "$HOME\\.claude\\skills\\pdf"</code></pre>
 
 <h2>Install a skill from a zip file</h2>
