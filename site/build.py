@@ -1674,6 +1674,11 @@ def skill_title(s: dict) -> str:
     author = s.get("author") or ""
     if author and author.lower() not in name.lower():
         name = f"{name} ({author})"
+    # Add install intent when it fits without truncation; otherwise keep the short form.
+    if len(html.unescape(name + " — Claude Code Skill: Install & Usage")) <= 65:
+        return name + " — Claude Code Skill: Install & Usage"
+    if len(html.unescape(name + " — Claude Skill: Install & Usage")) <= 65:
+        return name + " — Claude Skill: Install & Usage"
     return _trim_title(name, " — Claude Code Skill", 65)
 
 
