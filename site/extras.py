@@ -148,8 +148,14 @@ def triggers_html(s: dict, fallback: str) -> str:
     d = trigger_desc(s)
     if not d:
         return fallback
-    return ("<p>Claude decides when to load a skill from its <code>description</code>. This one says:</p>"
-            f"<blockquote style='border-left:3px solid var(--accent);padding:6px 14px;margin:10px 0;color:var(--fg)'>{esc(d)}</blockquote>"
+    m = s.get("meta") or {}
+    if m.get("skill_count", 0) > 1 and m.get("skill_md_path"):
+        lead = (f"<p>This repository holds {int(m['skill_count'])} skills, and Claude loads each one by its own "
+                f"<code>description</code>. Example from <code>{esc(m['skill_md_path'])}</code>:</p>")
+    else:
+        lead = "<p>Claude decides when to load a skill from its <code>description</code>. This one says:</p>"
+    return (lead
+            + f"<blockquote style='border-left:3px solid var(--accent);padding:6px 14px;margin:10px 0;color:var(--fg)'>{esc(d)}</blockquote>"
             + (fallback if "<ul>" in fallback else ""))
 
 

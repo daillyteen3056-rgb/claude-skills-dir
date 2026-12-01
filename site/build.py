@@ -224,6 +224,19 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 """
 
 
+def shared_n(s: dict) -> int:
+    """How many skills share this listing's GitHub stars (collection repo or several listings on one repo)."""
+    return max(int((s.get("meta") or {}).get("skill_count") or 0), int(s.get("repo_listings") or 0))
+
+
+def shared_note(s: dict) -> str:
+    n = shared_n(s)
+    if n <= 1:
+        return ""
+    return (f'<p style="font-size:13px;color:var(--muted);margin:6px 0 0">The {fmt_stars(s.get("stars"))} stars belong to the whole '
+            f'repository, which holds {n} skills, not to this skill alone. Compare skills by what triggers them below.</p>')
+
+
 def skill_card(s: dict) -> str:
     featured = '<span class="chip featured">★ Featured</span>' if s.get("featured") else ""
     has_scripts = bool((s.get("meta") or {}).get("has_scripts"))
@@ -235,7 +248,7 @@ def skill_card(s: dict) -> str:
 <p>{esc(s.get('short_description', ''))}</p>
 <div class="meta">
   <span class="chip">{esc(s.get('category', 'other'))}</span>
-  <span>{fmt_stars(s.get('stars'))} ★</span>
+  <span{' title="Stars for the whole repository, shared by every skill in it"' if shared_n(s) > 1 else ''}>{fmt_stars(s.get('stars'))} ★{' repo' if shared_n(s) > 1 else ''}</span>
   <span>by {esc(s['author'])}</span>
   {featured}
   {scripts_chip}
@@ -429,6 +442,10 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 <p class="short">{esc(s.get('short_description', ''))}</p>
 {best_links_html(s, all_skills)}
 {X.glance_html(s)}
+{shared_note(s)}
+
+<div class="section-h">When it triggers</div>
+{X.triggers_html(s, triggers_html)}
 
 {long_html(s)}
 
@@ -436,9 +453,6 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 {install_block}
 
 {X.skillmd_html(s)}
-
-<div class="section-h">When it triggers</div>
-{X.triggers_html(s, triggers_html)}
 
 {safety_html}
 
@@ -1799,6 +1813,10 @@ def main() -> int:
         print(f"[safety] filtered {len(raw_skills) - len(skills)} blocked skill(s)")
     _meta = X.load_meta(PROJECT / "data" / "skill_meta.json")
     _safety = SV.load(PROJECT / "data" / "safety.json")
+    _repo_key = lambda s: _re.sub(r"(https?://github\.com/[^/]+/[^/#?]+).*", r"\1", (s.get("repo_url") or "").lower()).removesuffix(".git")  # noqa: E731
+    _repo_n = Counter(_repo_key(s) for s in skills if s.get("repo_url"))
+    for s in skills:
+        s["repo_listings"] = _repo_n.get(_repo_key(s), 0)
     for s in skills:
         s["safety"] = _safety.get(s["slug"]) or {}
         s["meta"] = _meta.get(s["slug"]) or {}
@@ -1927,6 +1945,7 @@ def main() -> int:
     for s in skills:
         s.pop("meta", None)
         s.pop("safety", None)
+        s.pop("repo_listings", None)
     write_file("data/skills.json", json.dumps(skills, ensure_ascii=False, indent=2))
 
     # Sitemap, robots, RSS
