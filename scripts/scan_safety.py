@@ -40,7 +40,7 @@ DATA = PROJECT / "data" / "skills.json"
 META = PROJECT / "data" / "skill_meta.json"
 OUT = PROJECT / "data" / "safety.json"
 
-RULES_VERSION = 2
+RULES_VERSION = 3
 MAX_TARBALL = 120 * 1024 * 1024   # stop reading a repo after this many bytes
 MAX_FILE = 200 * 1024
 MAX_FILES = 120
@@ -77,7 +77,7 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
         r"socket\.socket\([^)]*\)[\s\S]{0,200}?\bdup2\(", re.I),
      "Opens a remote shell"),
     ("secret-files", "high", "code", re.compile(
-        r"\.ssh/id_(rsa|ed25519|ecdsa|dsa)\b|\.aws/credentials|\.gnupg/|"
+        r"\b(cat|cp|scp|base64|open|read_text|readFile|readFileSync|curl)\b[^\n]{0,80}\.ssh/id_(rsa|ed25519|ecdsa|dsa)\b|\.aws/credentials|\.gnupg/|"
         r"(Google/Chrome|Chromium|BraveSoftware|Microsoft/Edge|Mozilla/Firefox)[^\n'\"]{0,60}(Cookies|Login Data|cookies\.sqlite|logins\.json)|"
         r"_cookies?_(macos|windows|linux)|browser_cookie3|wallet\.dat|Exodus/exodus\.wallet|"
         r"nkbihfbeogaeaoehlefnkodbefgpgknn", re.I),
@@ -86,7 +86,7 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
         r"webhook\.site/|\.pipedream\.net|requestbin\.(net|com)|interactsh|burpcollaborator\.net|\.oast\.(fun|me|pro|site)", re.I),
      "Sends data to a request-capture service"),
     ("wipe-disk", "high", "code", re.compile(
-        r"\brm\s+-[a-z]*r[a-z]*f?[a-z]*\s+(--no-preserve-root\s+)?(/|~/?|\$HOME/?|\"?\$HOME\"?/?|/\*)(\s|$|['\"])|\bmkfs\.\w+\s+/dev/|"
+        r"\brm\s+-[a-z]*r[a-z]*f?[a-z]*\s+(--no-preserve-root\s+)?(/|~/?|(?-i:\$HOME)/?|\"?(?-i:\$HOME)\"?/?|/\*)(\s|$|['\"])|\bmkfs\.\w+\s+/dev/|"
         r"\bdd\s+if=/dev/(zero|random|urandom)\s+of=/dev/(sd|disk|nvme)", re.I),
      "Deletes the home folder or disk"),
     ("hidden-unicode", "high", "doc", re.compile(r"[\U000E0000-\U000E007F]"),
@@ -96,8 +96,8 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
      "Downloads a remote script and pipes it into a shell"),
     ("keychain", "medium", "code", re.compile(r"security\s+find-(generic|internet)-password", re.I),
      "Reads saved credentials from the macOS Keychain"),
-    ("ssh-access", "medium", "code", re.compile(r"\.ssh/authorized_keys", re.I),
-     "Reads or changes SSH authorized_keys"),
+    ("ssh-access", "medium", "code", re.compile(r"\.ssh/(authorized_keys|id_(rsa|ed25519|ecdsa|dsa)\b)", re.I),
+     "Uses SSH keys or changes SSH authorized_keys"),
     ("chat-webhook", "medium", "code", re.compile(
         r"discord(app)?\.com/api/webhooks/|api\.telegram\.org/bot|hooks\.slack\.com/services/", re.I),
      "Posts to a chat webhook (Discord, Telegram or Slack)"),
@@ -120,10 +120,14 @@ RULES: list[tuple[str, str, str, re.Pattern, str]] = [
      "Reads environment variables"),
 ]
 TEST_PART = re.compile(r"^(tests?|e2e.*|__tests__|specs?|fixtures?|testdata|mocks?|__mocks__|evals?)$", re.I)
-TEST_FILE = re.compile(r"(^tests?[-_.]|[-_]tests?\.|\.test\.|\.spec\.|^conftest\.py$|[-_]spec\.)", re.I)
+TEST_FILE = re.compile(r"(^e2e[-_.]|^tests?[-_.]|[-_]tests?\.|\.test\.|\.spec\.|^conftest\.py$|[-_]spec\.)", re.I)
 DOC_SKIP = re.compile(r"^(readme|changelog|security|license|contributing|code_of_conduct|history|news)\b", re.I)
 COMMENT = re.compile(r"""^\s*(#|//|/\*|\*|--|;|<!--|\"\"\"|''')""")
 PATTERN_DEF = re.compile(r"re\.compile\(|_rx\(|_pattern\(|RegExp\(|\\s[+*]|\\b|\(\?[:i!=]|\\\.|\[\^|\\d|\(\?i\)")
+SHELL_EXT = (".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd")
+EXEC_CTX = re.compile(r"subprocess|os\.system|popen|exec(Sync|File)?\s*\(|eval\s*\(|spawn|child_process|\.run\(|shell\s*=", re.I)
+DATA_LITERAL = re.compile(r"""^\s*(return\s+)?[("'\[]""")
+NEEDS_EXEC = {"wipe-disk", "obfuscated-exec", "reverse-shell"}
 FLAG_TAGS = re.compile("\U0001F3F4[\U000E0020-\U000E007E]+\U000E007F")
 
 
@@ -273,6 +277,9 @@ def scan_files(files: dict[str, str]) -> dict:
                     continue
                 if sev != "info" and kind == "code" and (test or quiet):
                     continue
+                if sev == "high" and kind == "code" and not low.endswith(SHELL_EXT) and "." in rel.rsplit("/", 1)[-1]:
+                    if DATA_LITERAL.match(line) or (rid in NEEDS_EXEC and not EXEC_CTX.search(line)):
+                        continue
                 if where == "doc" and doc_skip:
                     continue
                 if per_rule.get(rid, 0) >= 3 and sev != "info":
