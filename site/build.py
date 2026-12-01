@@ -1935,7 +1935,8 @@ def main() -> int:
     urls.append("/blog/")
 
     # Submit
-    write_file("submit/index.html", render_submit())
+    import submit_page
+    write_file("submit/index.html", submit_page.render(layout, SITE_NAME))
     urls.append("/submit/")
 
     # Data endpoint
