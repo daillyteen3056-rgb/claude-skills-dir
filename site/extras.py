@@ -76,8 +76,9 @@ def _inst(title: str, cmd: str, note: str = "") -> str:
 def install_html(s: dict, git_cmd: str) -> str:
     out = [_inst("Claude Code — copy the folder", git_cmd,
                  "<p>Claude Code picks up new skills automatically (run <code>/reload-skills</code> if your "
-                 "skills folder is brand new). Codex CLI: copy the same folder to "
-                 f"<code>~/.codex/skills/{esc(s['slug'])}</code>.</p>")]
+                 "skills folder is brand new). Codex: copy the same folder to "
+                 f"<code>~/.agents/skills/{esc(s['slug'])}</code> (<a href='/blog/codex-skills-folder/'>Codex skills folder</a>). "
+                 "<a href='/blog/how-to-install-claude-skills/'>All install methods</a>.</p>")]
     cli = skills_cli_cmd(s)
     if cli:
         out.append(_inst("Any agent — skills CLI", cli,

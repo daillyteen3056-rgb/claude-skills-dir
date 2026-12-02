@@ -81,6 +81,7 @@ nav .spacer{flex:1}
 .search input{flex:1;min-width:0;background:var(--card);border:1px solid var(--border);color:var(--fg);padding:14px 16px;border-radius:10px;font-size:16px}
 .topics{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}.topics a{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:6px 12px;font-size:14px;color:var(--fg)}.topics a:hover{border-color:var(--accent);text-decoration:none}
 .m-only{display:none}
+.long h2{margin:30px 0 10px;line-height:1.3}.long h3{margin:20px 0 6px;color:#fff;font-size:17px}.long table th,.long table td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}.long ul,.long ol{margin:8px 0 14px 20px}
 .search input:focus{outline:none;border-color:var(--accent)}
 section{padding:40px 0}
 h2{font-size:28px;font-weight:700;color:#fff;margin-bottom:20px;letter-spacing:-.01em}
@@ -100,7 +101,7 @@ h2{font-size:28px;font-weight:700;color:#fff;margin-bottom:20px;letter-spacing:-
 .detail{display:grid;grid-template-columns:1fr 280px;gap:40px;padding:40px 0}
 @media(max-width:800px){.detail{grid-template-columns:1fr}}
 @media(max-width:800px){.m-only{display:flex}}
-@media(max-width:700px){nav{padding:0;position:static}nav:after{content:'';position:absolute;right:0;top:0;bottom:0;width:36px;background:linear-gradient(90deg,transparent,#0a0a0f);pointer-events:none}nav{position:relative}.card p{min-height:0}.topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}.topics::-webkit-scrollbar{display:none}.topics a{flex:none}nav .wrap{flex-wrap:nowrap;overflow-x:auto;gap:18px;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .wrap::-webkit-scrollbar{display:none}nav a{font-size:14px;padding:13px 0;flex:none}nav .brand{font-size:16px}nav .spacer{display:none}.hero{padding:36px 0 28px}.hero p{font-size:16px}section{padding:28px 0}h2{font-size:23px}.card{padding:16px}.card h3 a,.tags a,footer a{display:inline-block;padding:3px 0}.detail>*,.grid>*{min-width:0}pre,code{max-width:100%}pre{overflow-x:auto}p,li,h1,h2,h3,.crumbs{overflow-wrap:anywhere}table{display:block;overflow-x:auto}}
+@media(max-width:700px){.detail h1{font-size:30px;line-height:1.2}nav{padding:0;position:static}nav:after{content:'';position:absolute;right:0;top:0;bottom:0;width:36px;background:linear-gradient(90deg,transparent,#0a0a0f);pointer-events:none}nav{position:relative}.card p{min-height:0}.topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}.topics::-webkit-scrollbar{display:none}.topics a{flex:none}nav .wrap{flex-wrap:nowrap;overflow-x:auto;gap:18px;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .wrap::-webkit-scrollbar{display:none}nav a{font-size:14px;padding:13px 0;flex:none}nav .brand{font-size:16px}nav .spacer{display:none}.hero{padding:36px 0 28px}.hero p{font-size:16px}section{padding:28px 0}h2{font-size:23px}.card{padding:16px}.card h3 a,.tags a,footer a{display:inline-block;padding:3px 0}.detail>*,.grid>*{min-width:0}pre,code{max-width:100%}pre{overflow-x:auto}p,li,h1,h2,h3,.crumbs{overflow-wrap:anywhere}table{display:block;overflow-x:auto}}
 .detail h1{font-size:40px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
 .detail .short{font-size:18px;color:var(--muted);margin-bottom:28px}
 .detail .long{font-size:16px;color:var(--fg);line-height:1.7;margin-bottom:28px}
@@ -473,7 +474,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
     cmd = install_cmd(s)
     install_block = (
         X.install_html(s, cmd)
-        + "<p>On Windows? Follow the <a href='/blog/install-claude-code-skills-windows/'>Windows install guide</a>. Using several agents? See <a href='/blog/install-agent-skills-cursor-codex-claude-code/'>3 ways to install a skill</a>. New to skills? Read the <a href='/blog/claude-code-skills-beginners-guide/'>beginner's guide</a>.</p>"
+        + "<p>Other ways to install: <a href='/blog/how-to-install-claude-skills/'>every install method</a> (GitHub, marketplace, ZIP, CLI). On Windows? Follow the <a href='/blog/install-claude-code-skills-windows/'>Windows install guide</a>. Using several agents? See <a href='/blog/install-agent-skills-cursor-codex-claude-code/'>3 ways to install a skill</a>. New to skills? Read the <a href='/blog/claude-code-skills-beginners-guide/'>beginner's guide</a>.</p>"
         "<p>Skill not loading? Check <a href='/blog/claude-code-skill-not-loading/'>10 common causes</a> or <a href='/tools/skill-md-validator/'>validate your SKILL.md</a>.</p>"
     )
     faq, faq_jsonld = faq_block(s, cmd)
@@ -1454,17 +1455,44 @@ def render_post(p: dict) -> str:
 <h1>{esc(p['title'])}</h1>
 <p class="short">{esc(p['description'])}</p>
 <p style="color:var(--muted);font-size:14px;margin-bottom:28px">{SITE_NAME} · <time datetime="{p['date']}">{p['date']}</time></p>
-<article class="long">{p['html']}</article>
+<article class="long">{p['html']}{_post_faq_html(p)}</article>
+{_cluster_box(p)}
 {make_affiliate_box("blog")}
 </div>
 </div>"""
     ld = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"],
-          "description": p["description"], "datePublished": p["date"], "dateModified": p["date"],
+          "description": p["description"], "datePublished": p["date"], "dateModified": p.get("updated") or p["date"],
           "mainEntityOfPage": f"{SITE_URL}{url}", "image": f"{SITE_URL}/og.png",
           "author": {"@type": "Organization", "name": SITE_NAME, "url": f"{SITE_URL}/"},
           "publisher": {"@type": "Organization", "name": SITE_NAME, "url": f"{SITE_URL}/"}}
-    return layout(title=_trim_title(p["title"], f" — {SITE_NAME}", 65), description=p["description"], body=body,
-                  canonical=url, extra_head=f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
+    head = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
+    if p.get("faq"):
+        faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in p["faq"]]}
+        head += f'<script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>'
+    return layout(title=p.get("seo_title") or _trim_title(p["title"], f" — {SITE_NAME}", 65), description=p["description"], body=body,
+                  canonical=url, extra_head=head)
+
+
+def _post_faq_html(p: dict) -> str:
+    if not p.get("faq"):
+        return ""
+    items = "".join(f"<h3>{esc(q)}</h3><p>{esc(a)}</p>" for q, a in p["faq"])
+    return f'<h2>FAQ</h2><div class="post-faq">{items}</div>'
+
+
+def _cluster_box(p: dict) -> str:
+    """Links between the install guides, so the hub and each tool page reinforce each other."""
+    if p.get("cluster") != "install":
+        return ""
+    others = [x for x in BLOG_POSTS if x.get("cluster") == "install" and x["slug"] != p["slug"]]
+    extra = [("install-claude-code-skills-windows", "Install Claude Code skills on Windows"),
+             ("install-global-skills-t3-code", "Global skills in T3 Code"),
+             ("install-agent-skills-cursor-codex-claude-code", "One skill in Claude Code, Codex and Cursor")]
+    links = "".join(f'<li><a href="/blog/{x["slug"]}/">{esc(x["title"])}</a></li>' for x in others)
+    links += "".join(f'<li><a href="/blog/{s}/">{esc(t)}</a></li>' for s, t in extra)
+    return (f'<div class="card" style="margin-top:28px"><h3 style="margin-top:0">More install guides</h3>'
+            f'<ul style="margin:8px 0 0 18px">{links}</ul></div>')
 
 
 def render_blog_index() -> str:
@@ -1621,6 +1649,11 @@ description: Write a CHANGELOG entry for the current changes. Use when the user 
 
 
 BLOG_POSTS += TROUBLESHOOT_POSTS
+try:
+    from install_guides import INSTALL_POSTS
+except ImportError:
+    INSTALL_POSTS = []
+BLOG_POSTS += INSTALL_POSTS
 
 
 def blog_cloud() -> str:

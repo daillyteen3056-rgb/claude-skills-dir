@@ -101,7 +101,7 @@ description: Write and fix pytest unit tests for Python code. Use when the user
 <h2>1. Copy the folder (works everywhere)</h2>
 <p>Clone the repository and copy the skill folder to the agent's skills directory:</p>
 <pre><code>git clone --depth 1 https://github.com/OWNER/REPO.git ~/.claude/skills/my-skill   # Claude Code
-cp -r ~/.claude/skills/my-skill ~/.codex/skills/                                  # Codex CLI</code></pre>
+cp -r ~/.claude/skills/my-skill ~/.agents/skills/                                 # Codex (older versions: ~/.codex/skills)</code></pre>
 <p>If the skill sits in a sub-folder of a bigger repository, clone to a temporary folder and copy only that sub-folder. Windows users: see the <a href="/blog/install-claude-code-skills-windows/">Windows install guide</a>.</p>
 
 <h2>2. The skills CLI (several agents at once)</h2>
@@ -127,7 +127,7 @@ npx skills add OWNER/REPO --skill skill-name # just one</code></pre>
     {
         "slug": "install-global-skills-t3-code",
         "title": "How to install global skills in T3 Code (Claude and Codex)",
-        "description": "T3 Code picks up global skills from ~/.claude/skills and ~/.codex/skills. Install a skill once, find it in the $ picker, and work around project skills that do not show up.",
+        "description": "T3 Code picks up global skills from ~/.claude/skills and the Codex skills folder. Install a skill once, find it in the $ picker, and work around project skills that do not show up.",
         "date": "2026-11-30",
         "html": """
 <p><a href="https://github.com/pingdotgg/t3code" rel="noopener">T3 Code</a> is a desktop app that runs Claude Code and Codex sessions side by side, with one thread per project. It does not have a skill format of its own: it uses the skills of the agent behind each thread. So installing a skill for T3 Code means installing it for Claude Code or Codex, in the right folder.</p>
@@ -135,7 +135,7 @@ npx skills add OWNER/REPO --skill skill-name # just one</code></pre>
 <h2>Where T3 Code looks for skills</h2>
 <ul>
 <li><strong>Global Claude skills:</strong> <code>~/.claude/skills/&lt;skill-name&gt;/SKILL.md</code>. Available in every project and listed in T3 Code's <code>$</code> skill picker.</li>
-<li><strong>Global Codex skills:</strong> <code>~/.codex/skills/&lt;skill-name&gt;/SKILL.md</code>, used by Codex threads.</li>
+<li><strong>Global Codex skills:</strong> <code>~/.agents/skills/&lt;skill-name&gt;/SKILL.md</code> (older Codex versions: <code>~/.codex/skills/</code>), used by Codex threads. See <a href="/blog/codex-skills-folder/">the Codex skills folder</a>.</li>
 <li><strong>Project skills:</strong> <code>.claude/skills/</code> inside a repository. They work when you call them by name in a thread, but packaged desktop builds have had a bug where they are missing from the <code>$</code> picker (see below).</li>
 </ul>
 <p>If you want a skill in every project, global is the right choice anyway.</p>
@@ -148,7 +148,7 @@ npx skills add OWNER/REPO --skill skill-name # just one</code></pre>
 cp -r /tmp/repo/skills/skill-name ~/.claude/skills/</code></pre>
 <p>Every skill page on SkillNest shows the exact command, for example <a href="/skills/academic-humanizer/">academic-humanizer</a> or <a href="/skills/humanizer/">humanizer</a>.</p>
 <p>Want the same skill in Codex threads too? Copy it across, or use the open-source skills CLI, which installs into several agents at once:</p>
-<pre><code>cp -r ~/.claude/skills/skill-name ~/.codex/skills/
+<pre><code>cp -r ~/.claude/skills/skill-name ~/.agents/skills/
 # or
 npx skills add OWNER/REPO -g</code></pre>
 
