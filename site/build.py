@@ -28,7 +28,7 @@ ROOT = Path(__file__).parent
 PROJECT = ROOT.parent
 DATA = PROJECT / "data" / "skills.json"
 OUT = ROOT / "dist"
-MIN_TAG_INDEX = 8
+MIN_TAG_INDEX = 15
 _ORPHAN_NOINDEX_TAGS = {'trae-work-skill', 'hermes-skills', 'qoder-skills', 'qwen-skill', 'qwen-skills', 'trae-skill', 'doubao-skill', 'doubao-skills', 'qoder-skill'}  # tags with fewer skills get noindex + stay out of sitemap (3 left ~280 thin tag pages)
 
 SITE_NAME = os.environ.get("SITE_NAME", "SkillNest")
@@ -408,6 +408,45 @@ def best_membership(all_skills: list[dict]) -> dict[str, list[tuple[str, str]]]:
     return _BEST_MEMBERSHIP
 
 
+def quick_facts_html(s: dict, all_skills: list[dict]) -> str:
+    """A short, data-driven summary unique to SkillNest: activity, what ships, safety scan result."""
+    m = s.get("meta") or {}
+    r = s.get("safety") or {}
+    name, author = esc(s.get("name") or s["slug"]), esc(s.get("author") or "")
+    stars = s.get("stars") or 0
+    n = max(int(m.get("skill_count") or 0), 1)
+    parts = [f"{name} is {'a collection of ' + str(n) + ' Claude Code skills' if n > 1 else 'a Claude Code skill'} by {author}"
+             + (f", in a repository with {stars:,} GitHub stars" if stars else "")
+             + (f" under the {esc(m['license'])} license" if m.get("license") else "") + "."]
+    if m.get("pushed_at"):
+        try:
+            days = (datetime.now().date() - datetime.fromisoformat(str(m["pushed_at"])[:10]).date()).days
+            parts.append("It is actively maintained, with a commit in the last month." if days <= 31
+                         else f"The last commit was {days // 30} month{'s' if days >= 60 else ''} ago." if days < 365
+                         else "It has not been updated for over a year, so check that it still works with current Claude Code.")
+        except ValueError:
+            pass
+    v = r.get("verdict")
+    if v in ("low", "review", "high"):
+        ships = "ships scripts that run on your machine" if r.get("has_code") else "is instructions only, with no scripts"
+        extra = []
+        if r.get("hooks"):
+            extra.append("installs hooks that run automatically")
+        if r.get("mcp"):
+            extra.append("bundles an MCP server")
+        if r.get("hosts"):
+            extra.append("contacts " + ", ".join(esc(h) for h in r["hosts"][:3]))
+        sv = {"low": "found no risky patterns", "review": "flagged things worth reviewing before you install",
+              "high": "matched high-risk patterns, so read the flagged lines first"}[v]
+        clauses = [ships] + extra
+        joined = clauses[0] if len(clauses) == 1 else ", ".join(clauses[:-1]) + " and " + clauses[-1]
+        parts.append(f"It {joined}. Our automated <a href=\"#safety\">safety scan</a> {sv}.")
+    topics = best_membership(all_skills).get(s["slug"]) or []
+    if topics:
+        parts.append("It ranks among the top picks for " + ", ".join(esc(l) for _t, l in topics[:3]) + ".")
+    return '<p class="long" style="margin-bottom:8px">' + " ".join(parts) + "</p>"
+
+
 def best_links_html(s: dict, all_skills: list[dict]) -> str:
     """Internal links from a skill page up to the /best/ guides it appears in."""
     topics = best_membership(all_skills).get(s["slug"]) or []
@@ -456,6 +495,9 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 
 <div class="section-h">When it triggers</div>
 {X.triggers_html(s, triggers_html)}
+
+<div class="section-h">Quick facts</div>
+{quick_facts_html(s, all_skills)}
 
 {long_html(s)}
 
@@ -1842,6 +1884,26 @@ def main() -> int:
         s["thin"] = (s.get("stars") or 0) < 3 and not m.get("skill_md") and (weak or len(s.get("long_description") or "") < 80)
     print(f"[gen] meta for {sum(1 for s in skills if s['meta'])} skills")
     print(f"[gen] {len(skills)} skills")
+
+    # Index only pages Google is likely to value: featured, in a /best/ guide, well-starred,
+    # or small-but-active with a real trigger description. Everything else stays live for
+    # visitors but gets noindex,follow and leaves the sitemap, so crawl budget goes to the
+    # pages that can rank. Dead or archived repos are always noindex.
+    _best_members = {x["slug"] for _t, _l, items in best_pages(skills) for x in items}
+    _today = datetime.now().date()
+    for s in skills:
+        m = s.get("meta") or {}
+        try:
+            _age = (_today - datetime.fromisoformat(str(m.get("pushed_at") or s.get("updated_at") or "")[:10]).date()).days
+        except ValueError:
+            _age = 9999
+        _st = s.get("stars") or 0
+        _trig = bool((m.get("skill_md") or {}).get("description"))
+        _dead = m.get("archived") or (s.get("safety") or {}).get("verdict") == "unscanned"
+        _keep = bool(s.get("featured")) or s["slug"] in _best_members or _st >= 20 or (_st >= 5 and _trig and _age <= 120)
+        if _dead or not _keep:
+            s["thin"] = True
+    print(f"[gen] indexable skill pages: {sum(1 for s in skills if not s.get('thin'))} of {len(skills)}")
 
     urls: list[str] = ["/"]
 
