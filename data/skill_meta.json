@@ -14898,5 +14898,20 @@
   "skill_count": 12,
   "skill_md_path": "skills/seo-audit",
   "has_scripts": false
+ },
+ "fairvalid-email-verification": {
+  "license": "MIT",
+  "pushed_at": "2026-11-19",
+  "archived": false,
+  "repo_stars": 0,
+  "has_marketplace": true,
+  "skill_path": "skills/email-verification",
+  "skill_count": 1,
+  "skill_md_path": "skills/email-verification",
+  "skill_md": {
+   "name": "email-verification",
+   "description": "Verify user-provided email addresses with FairValid, inspect existing verification jobs, explain results, or check FairValid workspace credits. Use when the user asks for email verification or FairValid job and balance information."
+  },
+  "has_scripts": false
  }
 }

@@ -33425,5 +33425,34 @@
     "difficulty": "intermediate",
     "featured": false,
     "added_at": "2026-12-01"
+  },
+  {
+    "slug": "fairvalid-email-verification",
+    "name": "FairValid Email Verification",
+    "author": "moonlitnayeem",
+    "author_url": "https://github.com/moonlitnayeem",
+    "repo_url": "https://github.com/moonlitnayeem/fairvalid-ai/tree/main/skills/email-verification",
+    "category": "integrations",
+    "tags": [
+      "email-verification",
+      "mcp",
+      "claude-code-plugin",
+      "email",
+      "data-quality"
+    ],
+    "short_description": "Verify one email or a CSV list with FairValid, check verification job results and workspace credits from Claude.",
+    "long_description": "Connects Claude to FairValid's hosted MCP server to verify a single address or a batch of up to 5,000, inspect existing verification jobs, explain the results and check remaining credits. The skill asks before spending credits, never takes passwords or API keys in chat, and won't scrape or expand contact lists. Requires a FairValid account (free tier: 300 credits a month; paid credits optional) with OAuth or a scoped API key. The skill and integration files are MIT; the verification service itself is proprietary.",
+    "triggers": [
+      "verify this email address",
+      "check this list of emails",
+      "is this email valid",
+      "check my FairValid credits"
+    ],
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-11-19",
+    "difficulty": "beginner",
+    "featured": false,
+    "added_at": "2026-12-02"
   }
 ]
