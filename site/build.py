@@ -78,7 +78,9 @@ nav .spacer{flex:1}
 .hero .stats{display:flex;gap:28px;color:var(--muted);font-size:14px;flex-wrap:wrap}
 .hero .stats b{color:#fff;font-size:22px;display:block}
 .search{margin:24px 0 0;display:flex;gap:10px}
-.search input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--fg);padding:14px 16px;border-radius:10px;font-size:15px}
+.search input{flex:1;min-width:0;background:var(--card);border:1px solid var(--border);color:var(--fg);padding:14px 16px;border-radius:10px;font-size:16px}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}.topics a{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:6px 12px;font-size:14px;color:var(--fg)}.topics a:hover{border-color:var(--accent);text-decoration:none}
+.m-only{display:none}
 .search input:focus{outline:none;border-color:var(--accent)}
 section{padding:40px 0}
 h2{font-size:28px;font-weight:700;color:#fff;margin-bottom:20px;letter-spacing:-.01em}
@@ -97,7 +99,8 @@ h2{font-size:28px;font-weight:700;color:#fff;margin-bottom:20px;letter-spacing:-
 .breadcrumb a:hover{color:var(--accent);text-decoration:none}
 .detail{display:grid;grid-template-columns:1fr 280px;gap:40px;padding:40px 0}
 @media(max-width:800px){.detail{grid-template-columns:1fr}}
-@media(max-width:700px){nav{padding:0;position:static}nav .wrap{flex-wrap:nowrap;overflow-x:auto;gap:18px;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .wrap::-webkit-scrollbar{display:none}nav a{font-size:14px;padding:13px 0;flex:none}nav .brand{font-size:16px}nav .spacer{display:none}.hero{padding:36px 0 28px}.hero p{font-size:16px}section{padding:28px 0}h2{font-size:23px}.card{padding:16px}.card h3 a,.tags a,footer a{display:inline-block;padding:3px 0}.detail>*,.grid>*{min-width:0}pre,code{max-width:100%}pre{overflow-x:auto}p,li,h1,h2,h3,.crumbs{overflow-wrap:anywhere}table{display:block;overflow-x:auto}}
+@media(max-width:800px){.m-only{display:flex}}
+@media(max-width:700px){nav{padding:0;position:static}nav:after{content:'';position:absolute;right:0;top:0;bottom:0;width:36px;background:linear-gradient(90deg,transparent,#0a0a0f);pointer-events:none}nav{position:relative}.card p{min-height:0}.topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}.topics::-webkit-scrollbar{display:none}.topics a{flex:none}nav .wrap{flex-wrap:nowrap;overflow-x:auto;gap:18px;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav .wrap::-webkit-scrollbar{display:none}nav a{font-size:14px;padding:13px 0;flex:none}nav .brand{font-size:16px}nav .spacer{display:none}.hero{padding:36px 0 28px}.hero p{font-size:16px}section{padding:28px 0}h2{font-size:23px}.card{padding:16px}.card h3 a,.tags a,footer a{display:inline-block;padding:3px 0}.detail>*,.grid>*{min-width:0}pre,code{max-width:100%}pre{overflow-x:auto}p,li,h1,h2,h3,.crumbs{overflow-wrap:anywhere}table{display:block;overflow-x:auto}}
 .detail h1{font-size:40px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
 .detail .short{font-size:18px;color:var(--muted);margin-bottom:28px}
 .detail .long{font-size:16px;color:var(--fg);line-height:1.7;margin-bottom:28px}
@@ -302,6 +305,11 @@ def promo_block_compact() -> str:
 </a>"""
 
 
+HOME_TOPICS = [("seo", "SEO"), ("design", "Design"), ("video", "Video"), ("writing", "Writing"), ("marketing", "Marketing"),
+               ("python", "Python"), ("react", "React"), ("research", "Research"), ("security", "Security"), ("testing", "Testing"),
+               ("documents", "Docs & PDFs"), ("mcp", "MCP")]
+
+
 def render_home(skills: list[dict]) -> str:
     featured = [s for s in skills if s.get("featured")][:6]
     featured_slugs = {s["slug"] for s in featured}
@@ -333,6 +341,7 @@ def render_home(skills: list[dict]) -> str:
 <section class="hero">
 <h1>Every Claude Code skill,<br><span>one search away.</span></h1>
 {SEARCH_HTML}
+<div class="topics" aria-label="Best skills by topic">{"".join(f'<a href="/best/{t}/">{lbl}</a>' for t, lbl in HOME_TOPICS)}<a href="/best/">All topics →</a></div>
 <p>{esc(SITE_DESC)}</p>
 <div class="stats">
 <div><b>{len(skills)}</b>skills indexed</div>
@@ -442,6 +451,7 @@ def render_skill(s: dict, all_skills: list[dict]) -> str:
 <p class="short">{esc(s.get('short_description', ''))}</p>
 {best_links_html(s, all_skills)}
 {X.glance_html(s)}
+<div class="m-only" style="gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0"><a style="background:#fff;color:#000;padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none" href="{esc(s.get('repo_url', '#'))}" rel="noopener">View on GitHub →</a><span style="color:var(--muted);font-size:14px">{format(s.get('stars') or 0, ',')} ★ · by {esc(s['author'])}</span>{SV.chip(s)}</div>
 {shared_note(s)}
 
 <div class="section-h">When it triggers</div>
