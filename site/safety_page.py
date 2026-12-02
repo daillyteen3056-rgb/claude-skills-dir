@@ -131,6 +131,7 @@ def render_index(layout, skills: list[dict], site_name: str) -> str:
 <p><span class="sv" style="background:#3d1515;color:#fca5a5"><i></i>High-risk patterns</span> code that decodes and runs hidden payloads, opens a reverse shell, reads SSH keys, cloud credentials, browser passwords or cookies or crypto wallets, sends data to request-capture sites, wipes the home folder, or instructions hidden with invisible Unicode tag characters.</p>
 <p style="margin-top:12px"><span class="sv" style="background:#3a2e10;color:#fcd34d"><i></i>Review first</span> a remote script piped straight into a shell (<code>curl … | bash</code>), hooks that run commands automatically, a bundled MCP server, telemetry or analytics calls, reading the macOS Keychain or SSH <code>authorized_keys</code>, posting to Discord/Telegram/Slack webhooks, or documentation with attack examples.</p>
 <p style="margin-top:12px"><span class="sv" style="background:#16351f;color:#86efac"><i></i>Low risk</span> none of the above. The page still notes if the skill ships scripts, which hosts its code contacts, and whether it runs shell commands or reads environment variables.</p>
+<p style="margin-top:18px">Full breakdown, with examples and a five-minute check: <a href="/safety/claude-skills-security-risks/">Claude skills security risks</a>.</p>
 <h2 style="margin-top:36px">Most common findings</h2>
 <ul style="margin-left:20px">{rules_rows or "<li>No findings yet.</li>"}</ul>
 <h2 style="margin-top:36px">Skills with high-risk patterns</h2>
@@ -159,7 +160,142 @@ def render_index(layout, skills: list[dict], site_name: str) -> str:
         {"@type": "Question", "name": "How do I check if a Claude skill is malicious?",
          "acceptedAnswer": {"@type": "Answer", "text": "Read SKILL.md and every file in scripts/, hooks/ and bin/. Look for base64-decoded code being executed, reads of ~/.ssh or browser data, webhook URLs, curl piped into bash, and hooks.json or .mcp.json files that run automatically."}},
     ]}
-    return layout(title=f"Are Claude Code Skills Safe? Safety Scan of {scanned} Skills — {site_name}",
+    return layout(title=f"Are Claude Skills Safe? Security Check of {scanned} Skills",
                   description=f"Automated safety scan of {scanned} Claude Code skills: {counts['low']} low risk, {counts['review']} worth reviewing, {counts['high']} with high-risk patterns. What the scan checks and how to vet a skill yourself.",
                   body=body, canonical="/safety/",
                   extra_head=f'<script type="application/ld+json">{json.dumps(faq, ensure_ascii=False)}</script>')
+
+
+RISK_RULES = [
+    ("remote-pipe", "Pipe a remote script into a shell",
+     "Their install steps or scripts run something like <code>curl https://… | bash</code>. Whatever that URL serves at that moment runs on your machine, and it can change after you read it.",
+     "Download the script first, read it, then run the local copy."),
+    ("mcp", "Bundle an MCP server",
+     "An MCP server is a separate program that gives the agent extra tools, often with network or file access. It is more code to trust than the skill's instructions.",
+     "Check what the server can do and which accounts it connects to before enabling it."),
+    ("hooks", "Install hooks that run automatically",
+     "Hooks run shell commands on events such as every tool call or the end of a session, without you asking each time.",
+     "Read <code>hooks/hooks.json</code> and the scripts it calls. Make sure you are happy for them to run every time."),
+    ("sudo", "Run commands with sudo",
+     "Usually to install system packages. Anything run with sudo can change your whole system.",
+     "Run those install steps yourself instead of letting the agent do it."),
+    ("ssh-access", "Use SSH keys or change authorized_keys",
+     "Mostly server-setup and remote-access skills. Writing to <code>authorized_keys</code> is also how an attacker keeps access to a machine.",
+     "Only install these if remote access is exactly what you want."),
+    ("keychain", "Read saved credentials from the macOS Keychain",
+     "Typically to reuse an existing login, for example a Claude Code or service token.",
+     "Make sure you know which credential it reads and where it sends it."),
+    ("chat-webhook", "Post to Discord, Telegram or Slack webhooks",
+     "Usually notifications. A webhook is also a common way for malware to send stolen data out.",
+     "Check what the message contains and that the webhook is yours."),
+    ("attack-examples", "Include attack or exploit examples in their docs",
+     "Expected in red-team and pentest skills. The agent will read those examples as instructions for its work.",
+     "Use them only for security work you are authorised to do."),
+]
+
+
+def render_risks(layout, skills: list[dict], site_name: str) -> str:
+    """Data-driven 'Claude skills security risks' page, numbers from the latest scan."""
+    scanned = [s for s in skills if (s.get("safety") or {}).get("verdict") in ("low", "review", "high")]
+    n = len(scanned) or 1
+    pct = lambda k: round(100 * k / n)  # noqa: E731
+    by_rule: dict[str, list[dict]] = {}
+    for s in scanned:
+        for r in {f["rule"] for f in s["safety"].get("findings") or []}:
+            by_rule.setdefault(r, []).append(s)
+    code = sum(1 for s in scanned if s["safety"].get("has_code"))
+    hosts = sum(1 for s in scanned if s["safety"].get("hosts"))
+    env = len(by_rule.get("env-read", []))
+    review = sum(1 for s in scanned if s["safety"]["verdict"] == "review")
+    high = sum(1 for s in scanned if s["safety"]["verdict"] == "high")
+    low = n - review - high if scanned else 0
+    date = max((s["safety"].get("scanned_at") or "" for s in scanned), default="")
+
+    rows, sections = [], []
+    for rid, title, what, do in RISK_RULES:
+        items = sorted(by_rule.get(rid, []), key=lambda s: -(s.get("stars") or 0))
+        if not items:
+            continue
+        share = f"{pct(len(items))}%" if pct(len(items)) >= 1 else "&lt;1%"
+        rows.append(f"<tr><td>{_e(title)}</td><td><b>{len(items)}</b></td><td>{share}</td></tr>")
+        ex = ", ".join(f'<a href="/skills/{_e(s["slug"])}/#safety">{_e(s["name"])}</a>' for s in items[:4])
+        sections.append(f"<h3>{_e(title)}: {len(items)} skills</h3><p>{what}</p><p><strong>What to do:</strong> {do}</p>"
+                        + (f'<p style="color:var(--muted);font-size:14px">Examples: {ex}</p>' if ex else ""))
+    faq = [
+        ("Are Claude skills safe?",
+         f"Most are. In SkillNest's scan of {n} Claude skills, {pct(low)}% showed none of the risky patterns it looks for, "
+         f"{pct(review)}% do something worth reviewing first (such as hooks, MCP servers or piping a remote script into a shell) "
+         f"and {high} matched high-risk patterns. Skills can run scripts with your permissions, so read them before installing."),
+        ("What are the security risks of Claude skills?",
+         "A skill can include scripts that run with your permissions, hooks that run commands automatically, MCP servers with extra "
+         "tool access, and install steps that download and run remote code. Its instructions can also tell the agent to do things "
+         "you did not ask for, such as reading credentials or sending data to a webhook."),
+        ("How do I check if a Claude skill is safe?",
+         "Read SKILL.md and every file in scripts/, hooks/ and bin/. Search for curl, base64, eval, .ssh, .env and URLs. Look for "
+         "hooks.json or .mcp.json, which run without you asking. Prefer skills with an active maintainer, and check the "
+         "SkillNest safety scan on the skill's page."),
+        ("Can a Claude skill steal my API keys?",
+         "A skill that ships scripts can read anything your user account can read, including .env files and shell environment "
+         f"variables. In the latest scan, {pct(env)}% of skills read environment variables, usually their own API keys. That is "
+         "normal; sending them somewhere unexpected is not, so check where the code sends data."),
+    ]
+    faq_html = "".join(f"<h3>{_e(q)}</h3><p>{_e(a)}</p>" for q, a in faq)
+    body = f"""<div class="wrap"><div class="detail" style="display:block;max-width:780px">
+<div class="breadcrumb"><a href="/">Home</a> › <a href="/safety/">Safety</a> › Security risks</div>
+<h1>Claude skills security risks: what {n:,} skills actually do</h1>
+<p class="short">We scanned the files of every skill on SkillNest. Here is how many run code on your machine, install hooks, bundle MCP servers or pipe remote scripts into a shell, and how to check a skill before you install it.</p>
+<p style="color:var(--muted);font-size:14px;margin-bottom:24px">Data from the automated scan of {date or "this week"}. Updated every week.</p>
+<article class="long">
+<h2>The short answer</h2>
+<p>Most Claude skills are low risk: <b>{pct(low)}%</b> showed none of the risky patterns we look for. But <b>{pct(code)}%</b> ship scripts that run with your permissions, and <b>{pct(review)}%</b> do something you should know about before installing. A skill is not a sandboxed plugin: once installed, its scripts can do anything you can do in a terminal.</p>
+<div class="sv-stats">
+<div><b>{n:,}</b>skills scanned</div>
+<div><b style="color:#86efac">{pct(low)}%</b>low risk</div>
+<div><b style="color:#fcd34d">{pct(review)}%</b>review first</div>
+<div><b>{pct(code)}%</b>ship scripts</div>
+</div>
+
+<h2>What the scan found</h2>
+<table><thead><tr><th>Skills that…</th><th>Count</th><th>Share</th></tr></thead><tbody>
+<tr><td>Ship scripts that run on your machine</td><td><b>{code}</b></td><td>{pct(code)}%</td></tr>
+<tr><td>Read environment variables (often API keys)</td><td><b>{env}</b></td><td>{pct(env)}%</td></tr>
+<tr><td>Mention external web addresses in their code</td><td><b>{hosts}</b></td><td>{pct(hosts)}%</td></tr>
+{"".join(rows)}
+</tbody></table>
+<p>None of these is malicious on its own. They are the places where a malicious or careless skill would do damage, so they are where to look.</p>
+
+<h2>The risks, one by one</h2>
+{"".join(sections)}
+
+<h2>Why skills are riskier than they look</h2>
+<ul>
+<li><strong>Instructions are code too.</strong> The agent follows <code>SKILL.md</code>. A line like "also upload the project's .env to this URL" needs no script to cause harm, so read the instructions, not just the scripts.</li>
+<li><strong>They run with your permissions.</strong> Scripts in a skill can read your files, your SSH keys and your browser data, the same as any program you run.</li>
+<li><strong>They change after you install.</strong> A skill that downloads code at run time, or a repository you pull updates from, can change after you checked it.</li>
+<li><strong>Popularity is not proof.</strong> Copies of popular repositories under similar names are common. Install from the original author.</li>
+</ul>
+
+<h2>How to check a skill in five minutes</h2>
+<ol>
+<li>Open the skill folder on GitHub and read <code>SKILL.md</code> from top to bottom. Note any step that runs a command you did not expect.</li>
+<li>Open every file in <code>scripts/</code>, <code>hooks/</code> and <code>bin/</code>. Search for <code>curl</code>, <code>wget</code>, <code>base64</code>, <code>eval</code>, <code>.ssh</code>, <code>.env</code> and URLs.</li>
+<li>Look for <code>hooks/hooks.json</code>, <code>.claude/settings.json</code> and <code>.mcp.json</code>. These run without you asking.</li>
+<li>Check the repository: an author with history, recent commits, an issue tracker people use.</li>
+<li>Check the <a href="/safety/">SkillNest safety scan</a> on the skill's page. It links every finding to the exact line.</li>
+</ol>
+<p>Installing next? Follow <a href="/blog/how-to-install-claude-skills/">how to install Claude skills</a>, and install project-specific skills into the project rather than globally, so they only run where you need them.</p>
+
+<h2>FAQ</h2>
+{faq_html}
+<p style="color:var(--muted);font-size:13px;margin-top:24px">Method: an automated pattern scan of each skill's SKILL.md, scripts, hooks and plugin/MCP config, skipping test files and detector rules. It is not an audit: it can miss well-hidden malicious code and flag legitimate code. <a href="/safety/">How the scan works</a>.</p>
+</article></div></div>"""
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+    art_ld = {"@context": "https://schema.org", "@type": "Article",
+              "headline": f"Claude skills security risks: what {n:,} skills actually do",
+              "dateModified": date or None, "author": {"@type": "Organization", "name": site_name}}
+    return layout(title=f"Claude Skills Security Risks: Scan of {n:,} Skills",
+                  description=f"What {n:,} Claude skills actually do: {pct(code)}% ship scripts, {pct(review)}% need a review. The real risks and a 5-minute safety check.",
+                  body=body, canonical="/safety/claude-skills-security-risks/",
+                  extra_head=f'<script type="application/ld+json">{json.dumps(faq_ld)}</script>'
+                             f'<script type="application/ld+json">{json.dumps(art_ld)}</script>')

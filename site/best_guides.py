@@ -267,4 +267,68 @@ BEST_GUIDES = {
         ["Rewrite this blog post so it sounds like me: shorter sentences, no filler, keep every fact",
          "Edit this abstract to remove AI-sounding phrasing without changing any of the claims"],
     ),
+    "web-design": (
+        "Web design skills push Claude Code past the generic look of AI-built sites: the same centred hero, purple gradient and "
+        "four cards in a grid. They give Claude concrete rules for layout, typography, spacing, colour and motion, and some add "
+        "a review step that critiques a page before you ship it. Use them when you build or redesign a marketing site, landing "
+        "page or portfolio in your own repo, where Claude can edit the HTML, CSS or components directly. Pair one design skill "
+        "with your framework's own conventions rather than stacking several with clashing rules, and check the result on a real "
+        "phone: most visitors will see it there first.",
+        ["Redesign this landing page so it doesn't look AI-generated, keep the copy",
+         "Review my homepage on mobile and list the layout problems by priority"],
+    ),
+    "presentations": (
+        "Presentation skills turn Claude Code into a deck builder: they produce PowerPoint (.pptx) files, HTML slide decks or "
+        "diagrams from an outline, a document or a codebase, following a layout and style you can reuse. The better ones control "
+        "slide structure, fonts and spacing instead of leaving it to chance, and some convert HTML slides into editable PowerPoint "
+        "so you can finish them by hand. Most need Python or Node packages to write .pptx files, so check the README before "
+        "installing. Generated decks are a strong first draft; review every number, chart and claim before you present it.",
+        ["Turn this README into a 10-slide pitch deck as a .pptx file",
+         "Make an HTML slide deck from my notes with one idea per slide"],
+    ),
+    "image-generation": (
+        "Image generation skills connect Claude Code to image models such as Gemini's Nano Banana or GPT Image, so you can "
+        "generate and edit images from the terminal, in batches, with the prompt and settings saved next to your project. Good "
+        "ones help write the prompt, keep a consistent style across a set, and resize or convert the output for the web. Nearly "
+        "all of them call a paid API, so you need an API key and should check the per-image cost; some estimate it before each "
+        "call. Review generated images for errors in text, hands and logos, and check the model's terms before commercial use.",
+        ["Generate a 1200x630 blog header image in our brand colours, as WebP",
+         "Create five icon variations in the same flat style"],
+    ),
+    "finance": (
+        "Finance skills help Claude Code with financial analysis: reading statements, building models, tracking a portfolio, "
+        "researching stocks or crypto, and working through tax or budgeting questions with your own data. They are most useful "
+        "for structured, repeatable work such as pulling figures from filings into a spreadsheet or running the same screen every "
+        "week. Several connect to market-data APIs that need keys. Treat their output as analysis to check, not advice: verify "
+        "numbers against the source, and never let an agent place trades or move money without your explicit confirmation.",
+        ["Pull revenue and margins from these 10-K filings into a table",
+         "Summarise my portfolio's sector exposure from this CSV"],
+    ),
+    "resume": (
+        "Resume and job search skills help with the parts of a job hunt that repeat for every application: tailoring a resume or "
+        "CV to a job description, writing cover letters, tracking applications, preparing for interviews and evaluating offers. "
+        "Because they run on your own files, they can rework your real resume instead of a pasted summary and keep every version "
+        "in one folder. On the hiring side, some skills write job descriptions or structure interview panels. Always reread "
+        "anything you send: check dates, titles and numbers, and make sure the result still sounds like you.",
+        ["Tailor my resume to this job description and list the changes you made",
+         "Write a short cover letter for this role using my resume"],
+    ),
+    "students": (
+        "Study skills use Claude Code as a tutor and study assistant: turning notes or a textbook chapter into study guides and "
+        "flashcards, explaining a codebase or paper step by step, building cheat sheets, or preparing a thesis defence deck. "
+        "They work best on material you already have, such as lecture notes, PDFs or a course repo, so the output follows your "
+        "syllabus rather than a generic summary. Use them to understand and practise, not to hand in generated work: check your "
+        "school's rules on AI use, and verify facts and citations against the original sources.",
+        ["Make a study guide and 20 flashcards from these lecture notes",
+         "Explain this codebase to me as if I were new to the language"],
+    ),
+    "token-usage": (
+        "Token-saving skills reduce how much context Claude Code uses, so sessions last longer before hitting usage limits and "
+        "cost less on the API. They work in different ways: keeping large tool output out of the context window, moving plans "
+        "and notes into files instead of the conversation, trimming verbose answers, or finding what is eating your tokens. "
+        "The biggest wins usually come from fewer, smaller skills and MCP servers loaded at start-up, since each one adds to every "
+        "session. Measure before and after with /context or your usage page, because savings vary a lot by workflow.",
+        ["Find what is using the most context in this session",
+         "Keep large command output out of the conversation and summarise it instead"],
+    ),
 }

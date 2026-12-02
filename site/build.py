@@ -308,7 +308,8 @@ def promo_block_compact() -> str:
 
 HOME_TOPICS = [("seo", "SEO"), ("design", "Design"), ("video", "Video"), ("writing", "Writing"), ("marketing", "Marketing"),
                ("python", "Python"), ("react", "React"), ("research", "Research"), ("security", "Security"), ("testing", "Testing"),
-               ("documents", "Docs & PDFs"), ("mcp", "MCP")]
+               ("documents", "Docs & PDFs"), ("presentations", "Slides"), ("token-usage", "Save tokens"),
+               ("finance", "Finance"), ("mcp", "MCP")]
 
 
 def render_home(skills: list[dict]) -> str:
@@ -1212,6 +1213,14 @@ BEST_TOPICS = [
     ("beginners", "Beginners", r"beginner|getting.started|from.scratch|newbie|first.steps|for.beginners"),
     ("mobile", "Mobile (iOS & Android)", r"\bios\b|\bandroid\b|react.native|flutter|swift|kotlin|\bmobile\b"),
     ("ai-ml", "AI & Machine Learning", r"machine.learning|\bllm\b|\bembedding\b|\bvector\b|\brag\b|\bprompt\b"),
+    # --- Added 2026-12-02 from Google autocomplete research ("claude skills for ...") ---
+    ("web-design", "Web Design", r"web.?design|website (design|builder|clone|redesign)|landing.?page|scroll.?(craft|animation)|webpage"),
+    ("presentations", "Presentations & Slides", r"slides?\b|presentation|pptx|\bdeck\b|powerpoint|keynote"),
+    ("image-generation", "Image Generation", r"image (gen|generation|editing)|generate images?|nano.?banana|midjourney|stable.?diffusion|\bdall|text.to.image|gpt.?image"),
+    ("finance", "Finance & Trading", r"financ|stock (market|analysis|screen|research|trading)|\bstocks? and|\betfs?\b|\btrading (desk|system|bot|strateg)|algo.?trad|\binvest(ing|ment|or)|accounting|crypto(currency| wallet| trading|-dev| dev| self)|bitcoin|\bdefi\b|\btax\b|bookkeep|portfolio (track|analys|management)"),
+    ("resume", "Resumes & Job Search", r"resume|\bcv\b|job (search|hunt|application)|cover letter|career|hiring|recruit"),
+    ("students", "Students & Studying", r"student|\bstudy|homework|flashcard|\bexams?\b|\btutor\b|lecture|course notes|thesis"),
+    ("token-usage", "Reducing Token Usage", r"token (usage|cost|budget|saving|efficien)|save tokens|fewer tokens|reduce tokens|tokens? (usage|waste)|context window|context (rot|bloat)|caveman|usage limit|token.?hunter|context.?mode"),
 ]
 
 
@@ -2012,6 +2021,8 @@ def main() -> int:
         urls.append("/tools/pagesnap/")
     write_file("safety/index.html", SV.render_index(layout, skills, SITE_NAME))
     urls.append("/safety/")
+    write_file("safety/claude-skills-security-risks/index.html", SV.render_risks(layout, skills, SITE_NAME))
+    urls.append("/safety/claude-skills-security-risks/")
 
     # New this week
     fresh = new_skills(skills)
