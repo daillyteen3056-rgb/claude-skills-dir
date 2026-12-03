@@ -194,6 +194,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 <link rel="alternate" type="application/rss+xml" title="New Claude Code skills" href="/new/feed.xml">
 <style>{CSS}</style>
 {extra_head}
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NV5B9DJX"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -220,7 +221,7 @@ def layout(title: str, description: str, body: str, canonical: str, extra_head: 
 {body}
 <footer><div class="wrap">
 <div>© {year} {SITE_NAME} · Community directory, not affiliated with Anthropic</div>
-<div><a href="/safety/">Safety scan</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/v1/skills.json">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
+<div><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/safety/">Safety scan</a> · <a href="/badge/">Badge for authors</a> · <a href="/tools/pagesnap/">PageSnap</a> · <a href="/api/v1/skills.json">API</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/rss.xml">RSS</a></div>
 </div></footer>
 {COPY_JS}
 </body>
@@ -882,6 +883,64 @@ Cache-Control: public, max-age=3600
 CDN-Cache-Control: public, max-age=3600
 Access-Control-Allow-Origin: *
 """
+
+ADSENSE_CLIENT = "ca-pub-1165575823628186"
+ADS_TXT = "google.com, pub-1165575823628186, DIRECT, f08c47fec0942fa0\n"
+
+PRIVACY_HTML = """<div class="wrap"><div class="detail" style="display:block;max-width:760px">
+<h1>Privacy policy</h1>
+<p class="short">Last updated: December 3, 2026</p>
+<article class="long">
+<p>SkillNest (skillnest.dev) is a free directory of open-source Claude Code skills. This page explains what data is collected when you visit the site and how it is used.</p>
+<h2>What we collect</h2>
+<ul>
+<li><strong>No accounts.</strong> SkillNest has no sign-up or login, and we don't ask for your name, email or other personal details to browse the site.</li>
+<li><strong>Analytics.</strong> We use Google Analytics (via Google Tag Manager) and Cloudflare Web Analytics to count visits and see which pages are useful. These tools record things like the pages you view, your approximate location (country/city), browser and device type, and how you arrived at the site. Cloudflare Web Analytics does not use cookies.</li>
+<li><strong>Server logs.</strong> Our host, Cloudflare, processes IP addresses and request data to serve the site and protect it from abuse.</li>
+<li><strong>What you send us.</strong> If you submit a skill or report an issue, that happens on GitHub and is public there, under GitHub's own privacy policy. If you email us, we use your email only to reply.</li>
+</ul>
+<h2>Advertising and cookies</h2>
+<p>SkillNest shows ads served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this and/or other sites on the Internet.</p>
+<p>You can opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" rel="noopener">Google Ads Settings</a>, or opt out of some third-party vendors' use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>. To learn more, see <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>.</p>
+<p>Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalized ads or non-essential cookies are used, through a consent message provided by Google.</p>
+<p>Some links on SkillNest are affiliate links, tracked by our affiliate partner (Impact). If you buy through one, we may earn a commission at no extra cost to you. Affiliate tracking may set its own cookies.</p>
+<h2>How we use the data</h2>
+<p>To run and improve the site, understand which content helps people, keep the site secure, and show ads that pay for hosting and development. We don't sell personal data.</p>
+<h2>Your choices</h2>
+<ul>
+<li>Block or delete cookies in your browser settings. The site works without them.</li>
+<li>Use the opt-out links above for personalized ads.</li>
+<li>Use a browser extension or setting that blocks analytics.</li>
+</ul>
+<h2>Children</h2>
+<p>SkillNest is a site for software developers and is not directed at children under 13.</p>
+<h2>Changes</h2>
+<p>If this policy changes, we'll update this page and the date at the top.</p>
+<h2>Contact</h2>
+<p>Questions about privacy: open an issue on <a href="https://github.com/skillnest-dev/claude-skills-dir/issues" rel="noopener">GitHub</a> or email <a href="mailto:hi@skillnest.dev">hi@skillnest.dev</a>.</p>
+</article></div></div>"""
+
+ABOUT_HTML = """<div class="wrap"><div class="detail" style="display:block;max-width:760px">
+<h1>About SkillNest</h1>
+<p class="short">A free, independent directory of open-source skills for Claude Code and other AI coding agents.</p>
+<article class="long">
+<h2>What SkillNest does</h2>
+<p>Claude skills are scattered across thousands of GitHub repositories. SkillNest collects them in one place, sorts them into categories and use-case guides, and shows for each skill what it does, when Claude uses it, how to install it, and whether its files contain anything you should check first.</p>
+<ul>
+<li><strong>Every skill page</strong> has copy-paste install commands for Claude Code, Codex and the skills CLI, plus a link to the source.</li>
+<li><strong>An automated <a href="/safety/">safety scan</a></strong> reads each skill's files every week and flags things like remote scripts piped into a shell, auto-running hooks and credential access.</li>
+<li><strong><a href="/best/">Best-of guides</a></strong> pick the strongest skills for a task, from SEO to slide decks.</li>
+<li><strong>Free tools</strong> such as the <a href="/tools/skill-md-validator/">SKILL.md validator</a> help authors ship skills that load and trigger.</li>
+</ul>
+<h2>How skills get listed</h2>
+<p>Skills are found by scanning public GitHub repositories, and authors can <a href="/submit/">submit their own</a>. Listings are free. Rankings use relevance and GitHub stars; nobody can pay to change a skill's safety result.</p>
+<h2>Independence</h2>
+<p>SkillNest is a community project. It is not affiliated with, endorsed by or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic. Skills listed here are made by their own authors and licensed under their own terms.</p>
+<h2>How the site is funded</h2>
+<p>SkillNest is free to use. It is supported by ads and some affiliate links; see the <a href="/privacy/">privacy policy</a> for details.</p>
+<h2>Contact</h2>
+<p>Found a wrong listing, a broken link or a bad safety result? Open an issue on <a href="https://github.com/skillnest-dev/claude-skills-dir/issues" rel="noopener">GitHub</a> or email <a href="mailto:hi@skillnest.dev">hi@skillnest.dev</a>. Skill authors can ask to update or remove their listing the same way.</p>
+</article></div></div>"""
 
 CF_REDIRECTS = """# Cloudflare Pages redirects
 /*    /404.html    404
@@ -2019,6 +2078,10 @@ def main() -> int:
     if render_pagesnap:
         write_file("tools/pagesnap/index.html", render_pagesnap(layout))
         urls.append("/tools/pagesnap/")
+    write_file("ads.txt", ADS_TXT)
+    write_file("privacy/index.html", layout(title=f"Privacy Policy — {SITE_NAME}", description="How SkillNest handles analytics, cookies and Google AdSense advertising, and how to opt out.", body=PRIVACY_HTML, canonical="/privacy/"))
+    write_file("about/index.html", layout(title=f"About {SITE_NAME}: Claude Code Skills Directory", description="SkillNest is a free, independent directory of open-source Claude Code skills, with install commands, use-case guides and a weekly safety scan.", body=ABOUT_HTML, canonical="/about/"))
+    urls += ["/about/", "/privacy/"]
     write_file("safety/index.html", SV.render_index(layout, skills, SITE_NAME))
     urls.append("/safety/")
     write_file("safety/claude-skills-security-risks/index.html", SV.render_risks(layout, skills, SITE_NAME))
