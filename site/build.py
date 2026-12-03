@@ -761,7 +761,7 @@ def render_submit() -> str:
     body = """<div class="wrap">
 <section class="hero">
 <h1>Submit a skill</h1>
-<p>Built a Claude Code skill? Open a PR on our GitHub repo or email <code>hi@skillnest.dev</code>. Include: name, GitHub URL, short description, category, tags.</p>
+<p>Built a Claude Code skill? Open a PR or an issue on our GitHub repo. Include: name, GitHub URL, short description, category, tags.</p>
 </section>
 <section class="detail" style="display:block;padding-top:0">
 <h2>Before and after you submit</h2>
@@ -897,7 +897,7 @@ PRIVACY_HTML = """<div class="wrap"><div class="detail" style="display:block;max
 <li><strong>No accounts.</strong> SkillNest has no sign-up or login, and we don't ask for your name, email or other personal details to browse the site.</li>
 <li><strong>Analytics.</strong> We use Google Analytics (via Google Tag Manager) and Cloudflare Web Analytics to count visits and see which pages are useful. These tools record things like the pages you view, your approximate location (country/city), browser and device type, and how you arrived at the site. Cloudflare Web Analytics does not use cookies.</li>
 <li><strong>Server logs.</strong> Our host, Cloudflare, processes IP addresses and request data to serve the site and protect it from abuse.</li>
-<li><strong>What you send us.</strong> If you submit a skill or report an issue, that happens on GitHub and is public there, under GitHub's own privacy policy. If you email us, we use your email only to reply.</li>
+<li><strong>What you send us.</strong> If you submit a skill or report an issue, that happens on GitHub and is public there, under GitHub's own privacy policy. If you contact us, we use your details only to reply.</li>
 </ul>
 <h2>Advertising and cookies</h2>
 <p>SkillNest shows ads served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this and/or other sites on the Internet.</p>
@@ -917,7 +917,7 @@ PRIVACY_HTML = """<div class="wrap"><div class="detail" style="display:block;max
 <h2>Changes</h2>
 <p>If this policy changes, we'll update this page and the date at the top.</p>
 <h2>Contact</h2>
-<p>Questions about privacy: open an issue on <a href="https://github.com/skillnest-dev/claude-skills-dir/issues" rel="noopener">GitHub</a> or email <a href="mailto:hi@skillnest.dev">hi@skillnest.dev</a>.</p>
+<p>Questions about privacy: open an issue on <a href="https://github.com/skillnest-dev/claude-skills-dir/issues" rel="noopener">GitHub</a>.</p>
 </article></div></div>"""
 
 ABOUT_HTML = """<div class="wrap"><div class="detail" style="display:block;max-width:760px">
@@ -939,7 +939,7 @@ ABOUT_HTML = """<div class="wrap"><div class="detail" style="display:block;max-w
 <h2>How the site is funded</h2>
 <p>SkillNest is free to use. It is supported by ads and some affiliate links; see the <a href="/privacy/">privacy policy</a> for details.</p>
 <h2>Contact</h2>
-<p>Found a wrong listing, a broken link or a bad safety result? Open an issue on <a href="https://github.com/skillnest-dev/claude-skills-dir/issues" rel="noopener">GitHub</a> or email <a href="mailto:hi@skillnest.dev">hi@skillnest.dev</a>. Skill authors can ask to update or remove their listing the same way.</p>
+<p>Found a wrong listing, a broken link or a bad safety result? Open an issue on <a href="https://github.com/skillnest-dev/claude-skills-dir/issues" rel="noopener">GitHub</a>. Skill authors can ask to update or remove their listing the same way.</p>
 </article></div></div>"""
 
 CF_REDIRECTS = """# Cloudflare Pages redirects

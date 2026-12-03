@@ -70,7 +70,7 @@ HTML = """<div class="wrap" style="max-width:820px">
 <h2 style="margin-top:28px">Before you submit</h2>
 <p><strong>Check it locally.</strong> <a href="/skills/skill-doctor/">skill-doctor</a> finds the silent problems that stop a skill from loading or triggering, or paste a single file into the <a href="/tools/skill-md-validator/">SKILL.md Validator</a>.</p>
 <p style="margin-top:10px"><strong>Then tell people.</strong> <a href="/skills/humblebrag/">humblebrag</a> turns your skill into launch posts for Reddit, Show HN, Product Hunt and X that follow each community's rules.</p>
-<p style="margin-top:10px" class="sub-muted">No GitHub account? Email <a href="mailto:hi@skillnest.dev">hi@skillnest.dev</a> with the link. You can also <a href="https://github.com/__REPO__/issues/new?labels=submission" rel="noopener">open an issue</a> or a pull request on <a href="https://github.com/__REPO__" rel="noopener">__REPO__</a> directly.</p>
+<p style="margin-top:10px" class="sub-muted">You can also <a href="https://github.com/__REPO__/issues/new?labels=submission" rel="noopener">open an issue</a> or a pull request on <a href="https://github.com/__REPO__" rel="noopener">__REPO__</a> directly.</p>
 </section>
 </div>"""
 
