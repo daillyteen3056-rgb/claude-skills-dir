@@ -18,6 +18,7 @@ from __future__ import annotations
 import html
 from collections import Counter
 import itertools
+import hashlib
 import json
 import os
 import shutil
@@ -461,10 +462,17 @@ def best_links_html(s: dict, all_skills: list[dict]) -> str:
     return f'<p class="featured">Featured in: {links}</p>'
 
 def render_skill(s: dict, all_skills: list[dict]) -> str:
-    related = [
-        x for x in sorted(all_skills, key=lambda y: -(y.get("stars") or 0))
-        if x["slug"] != s["slug"] and x.get("category") == s.get("category")
-    ][:3]
+    # Related: indexable skills in the same category, closest by shared tags. A stable
+    # per-page tie-break spreads links across many pages instead of always the top 3 by stars.
+    _mytags = {t.lower() for t in (s.get("tags") or [])} - GENERIC_TAGS
+    def _rel_key(x: dict):
+        overlap = len(_mytags & ({t.lower() for t in (x.get("tags") or [])} - GENERIC_TAGS))
+        spread = int(hashlib.md5((s["slug"] + "|" + x["slug"]).encode()).hexdigest()[:6], 16)
+        return (-overlap, spread)
+    _pool = [x for x in all_skills if x["slug"] != s["slug"] and x.get("category") == s.get("category")]
+    related = sorted([x for x in _pool if not x.get("thin")], key=_rel_key)[:6]
+    if len(related) < 3:
+        related += sorted([x for x in _pool if x.get("thin")], key=lambda y: -(y.get("stars") or 0))[: 3 - len(related)]
     related_html = "\n".join(skill_card(r) for r in related) or "<p>No related skills.</p>"
 
     triggers = s.get("triggers") or []
@@ -1986,10 +1994,13 @@ def main() -> int:
     print(f"[gen] meta for {sum(1 for s in skills if s['meta'])} skills")
     print(f"[gen] {len(skills)} skills")
 
-    # Index only pages Google is likely to value: featured, in a /best/ guide, well-starred,
-    # or small-but-active with a real trigger description. Everything else stays live for
-    # visitors but gets noindex,follow and leaves the sitemap, so crawl budget goes to the
-    # pages that can rank. Dead or archived repos are always noindex.
+    # Index only pages with enough unique content for Google to value (Dec 2026: GSC showed
+    # ~650 skill pages "crawled - currently not indexed", so the bar is higher now).
+    # A page is indexable when it is featured, or it has a real SKILL.md trigger description
+    # and some demand signal (in a /best/ guide, 20+ stars, or 5+ stars and active), or it has
+    # a long README description and is in a /best/ guide or has 50+ stars of its own.
+    # Everything else stays live for visitors but gets noindex,follow and leaves the sitemap,
+    # so crawl budget goes to the pages that can rank. Dead or archived repos are always noindex.
     _best_members = {x["slug"] for _t, _l, items in best_pages(skills) for x in items}
     _today = datetime.now().date()
     for s in skills:
@@ -2000,8 +2011,16 @@ def main() -> int:
             _age = 9999
         _st = s.get("stars") or 0
         _trig = bool((m.get("skill_md") or {}).get("description"))
-        _dead = m.get("archived") or (s.get("safety") or {}).get("verdict") == "unscanned"
-        _keep = bool(s.get("featured")) or s["slug"] in _best_members or _st >= 20 or (_st >= 5 and _trig and _age <= 120)
+        _dead = m.get("archived") or (s.get("safety") or {}).get("verdict") in (None, "unscanned")
+        _trig = len(((m.get("skill_md") or {}).get("description") or "").strip()) > 40
+        _own = _st if shared_n(s) <= 1 else 0
+        _longd = len(s.get("long_description") or "") >= 200
+        _best = s["slug"] in _best_members
+        _keep = (
+            bool(s.get("featured"))
+            or (_trig and (_best or _st >= 20 or (_st >= 5 and _age <= 120)))
+            or (_longd and (_best or _own >= 50))
+        )
         if _dead or not _keep:
             s["thin"] = True
     print(f"[gen] indexable skill pages: {sum(1 for s in skills if not s.get('thin'))} of {len(skills)}")
