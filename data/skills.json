@@ -33470,7 +33470,7 @@
       "market-data",
       "agent-skills"
     ],
-    "short_description": "Live Polymarket odds for your agent: search any topic, see every outcome of an event with 24h/7d moves and resolution rules, track the biggest movers and keep a watchlist. Read-only, no API key.",
+    "short_description": "Live Polymarket odds for your agent: every outcome with 24h/7d moves and resolution rules, top movers and a watchlist. Read-only, no API key.",
     "long_description": "polymarket-brief turns Polymarket's public APIs into short, sourced answers. Ask \"what are the odds the Fed hikes in December?\" and Claude searches the markets, ranks every outcome, shows how the odds moved over 24 hours and 7 days, flags thin markets and quotes the rule the market resolves on. It also lists the most traded events (sports hidden by default), the biggest odds moves with a liquidity floor, price history with a sparkline, and a watchlist that reports what changed since the last check, which makes a good daily brief. One Python file, standard library only, --json for pipelines; no API key, no wallet, no trading. Made by the SkillNest team; MIT licensed.",
     "triggers": [
       "what are the odds the Fed cuts rates",
