@@ -160,7 +160,12 @@ def esc(s: str | None) -> str:
 
 
 def layout(title: str, description: str, body: str, canonical: str, extra_head: str = "", noindex: bool = False) -> str:
-    desc = esc(description[:160])
+    _d = " ".join(description.split())
+    if len(_d) > 155:  # end on a full sentence if possible, else a whole word, never half a word
+        _cut = _d[:155]
+        _end = _cut.rfind(". ")
+        _d = _cut[:_end + 1] if _end >= 100 else _d[:154].rsplit(" ", 1)[0].rstrip(",;:-—") + "…"
+    desc = esc(_d)
     canon = f"{SITE_URL}{canonical}"
     robots_val = "noindex,follow" if noindex else "index,follow,max-image-preview:large"
     year = datetime.now().year
@@ -1685,6 +1690,18 @@ git clone --depth 1 https://github.com/OWNER/REPO.git ~/.claude/skills/my-skill<
 <li>Back in Claude Code, just ask for the task. If the skills folder is brand new, run <code>/reload-skills</code> first.</li>
 </ol>
 <p>On Windows? Follow the <a href="/blog/install-claude-code-skills-windows/">Windows install guide</a>.</p>
+
+<h2>Personal skills, project skills and plugins</h2>
+<p>A skill can live in three places:</p>
+<ul>
+<li><strong>Personal:</strong> <code>~/.claude/skills/&lt;name&gt;/SKILL.md</code> &mdash; available in every project on your machine.</li>
+<li><strong>Project:</strong> <code>.claude/skills/&lt;name&gt;/SKILL.md</code> inside a repo &mdash; only for that project, and shared with anyone who clones it.</li>
+<li><strong>Plugin:</strong> a packaged bundle of skills (sometimes with commands or agents) installed from a GitHub repo that acts as a &ldquo;marketplace&rdquo;:
+<pre><code>/plugin marketplace add owner/repo
+/plugin install plugin-name@marketplace-name</code></pre>
+Typing <code>/plugin</code> on its own opens a menu to browse, enable and disable what is installed.</li>
+</ul>
+<p>Claude Code reads the list of skills when a session starts, so after installing, enabling or disabling a plugin, start a new session to see the change.</p>
 
 <h2>Write your own in five minutes</h2>
 <p>Create <code>~/.claude/skills/changelog-entry/SKILL.md</code>:</p>
