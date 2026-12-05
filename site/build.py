@@ -30,7 +30,7 @@ PROJECT = ROOT.parent
 DATA = PROJECT / "data" / "skills.json"
 OUT = ROOT / "dist"
 MIN_TAG_INDEX = 15
-OWN_SKILLS = {"skill-doctor", "humblebrag"}  # our own skills: always indexable, even with 0 stars
+OWN_SKILLS = {"skill-doctor", "humblebrag", "polymarket-brief"}  # our own skills: always indexable, even with 0 stars
 _ORPHAN_NOINDEX_TAGS = {'trae-work-skill', 'hermes-skills', 'qoder-skills', 'qwen-skill', 'qwen-skills', 'trae-skill', 'doubao-skill', 'doubao-skills', 'qoder-skill'}  # tags with fewer skills get noindex + stay out of sitemap (3 left ~280 thin tag pages)
 
 SITE_NAME = os.environ.get("SITE_NAME", "SkillNest")
@@ -2012,7 +2012,7 @@ def main() -> int:
             _age = 9999
         _st = s.get("stars") or 0
         _trig = bool((m.get("skill_md") or {}).get("description"))
-        _dead = m.get("archived") or (s.get("safety") or {}).get("verdict") in (None, "unscanned")
+        _dead = m.get("archived") or ((s.get("safety") or {}).get("verdict") in (None, "unscanned") and s["slug"] not in OWN_SKILLS)
         _trig = len(((m.get("skill_md") or {}).get("description") or "").strip()) > 40
         _own = _st if shared_n(s) <= 1 else 0
         _longd = len(s.get("long_description") or "") >= 200

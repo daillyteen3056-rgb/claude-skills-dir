@@ -33454,5 +33454,35 @@
     "difficulty": "beginner",
     "featured": false,
     "added_at": "2026-12-02"
+  },
+  {
+    "slug": "polymarket-brief",
+    "name": "polymarket-brief",
+    "author": "skillnest-dev",
+    "author_url": "https://github.com/skillnest-dev",
+    "repo_url": "https://github.com/skillnest-dev/polymarket-brief/tree/main/skills/polymarket-brief",
+    "category": "research",
+    "tags": [
+      "claude-code-skill",
+      "polymarket",
+      "prediction-markets",
+      "forecasting",
+      "market-data",
+      "agent-skills"
+    ],
+    "short_description": "Live Polymarket odds for your agent: search any topic, see every outcome of an event with 24h/7d moves and resolution rules, track the biggest movers and keep a watchlist. Read-only, no API key.",
+    "long_description": "polymarket-brief turns Polymarket's public APIs into short, sourced answers. Ask \"what are the odds the Fed hikes in December?\" and Claude searches the markets, ranks every outcome, shows how the odds moved over 24 hours and 7 days, flags thin markets and quotes the rule the market resolves on. It also lists the most traded events (sports hidden by default), the biggest odds moves with a liquidity floor, price history with a sparkline, and a watchlist that reports what changed since the last check, which makes a good daily brief. One Python file, standard library only, --json for pipelines; no API key, no wallet, no trading. Made by the SkillNest team; MIT licensed.",
+    "triggers": [
+      "what are the odds the Fed cuts rates",
+      "what does Polymarket say about this",
+      "which prediction markets moved today",
+      "track these markets for me"
+    ],
+    "price": "free",
+    "stars": 0,
+    "updated_at": "2026-12-05",
+    "difficulty": "beginner",
+    "featured": true,
+    "added_at": "2026-12-05"
   }
 ]
